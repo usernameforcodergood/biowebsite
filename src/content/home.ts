@@ -47,9 +47,9 @@ export const dimensions: DimensionEntry[] = [
     numeral: "03",
     title: "The Explorer",
     summary:
-      "Scouting since 2012, leading children's groups and camps, and as much time on the trail as the timetable allows.",
-    topics: ["Scouting", "Camps & volunteering", "Hiking", "Basketball since 2016"],
-    image: photos.summitMarker,
+      "Scouting since 2012, leading children's groups and camps, and climbs on Mount Olympus whenever the timetable allows.",
+    topics: ["Scouting", "Mount Olympus", "Camps & volunteering", "Basketball since 2016"],
+    image: photos.olympusSummitFlag,
   },
 ];
 
@@ -68,17 +68,18 @@ export const beyond = {
   eyebrow: "Beyond technology",
   title: "The other half of the archive.",
   body: "Scouting since 2012 — and Scout of the Nation, the highest Greek scouting distinction, awarded by the President of the Hellenic Republic for personal development, community service and active citizenship. Assistant Cub Scout leader. Team leader for children from Ukraine at a seven-day camp. The Expedition Archive collects the trails in between.",
-  images: [photos.fogForest, photos.summitFlag, photos.waterfallCliff],
+  images: [photos.olympusStefani, photos.olympusSummitSelfie, photos.snowAscent],
 };
 
 export const archiveStrip = [
+  photos.olympusSummitFlag,
+  photos.olympusStefani,
+  photos.snowAscent,
+  photos.romeColosseum,
+  photos.olympusSummitView,
+  photos.olympusRidges,
   photos.cairnClouds,
-  photos.slopeAscent,
-  photos.caveChapel,
-  photos.coastTrail,
+  photos.waterfallCliff,
   photos.autumnPath,
   photos.everestBaseCamp,
-  photos.forestBridge,
-  photos.waterfallCliff,
-  photos.summitFlag,
 ];

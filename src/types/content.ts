@@ -81,7 +81,7 @@ export interface ExperienceEntry {
 
 export interface ArchivePhoto extends Photo {
   id: string;
-  category: "Summits" | "Trails" | "Forests" | "Places" | "People";
+  category: "Summits" | "Trails" | "Forests" | "Places" | "People" | "Travel";
 }
 
 export type NoteBlock =

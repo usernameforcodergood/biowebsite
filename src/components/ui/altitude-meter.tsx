@@ -3,8 +3,8 @@
 import { motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { useRef, useState } from "react";
 
-/** Kissavos — the mountain in the opening film. Height in metres. */
-const SUMMIT = 1978;
+/** Mytikas, the summit of Mount Olympus. Height in metres. */
+const SUMMIT = 2918;
 
 /**
  * Scroll progress, measured as an ascent. A thin line on the right edge
@@ -27,7 +27,7 @@ export function AltitudeMeter() {
       aria-hidden
       className="pointer-events-none fixed top-1/2 right-4 z-30 hidden -translate-y-1/2 flex-col items-center gap-3 mix-blend-difference text-white xl:flex"
     >
-      <span className="eyebrow [writing-mode:vertical-rl]">{summit ? "Summit" : "Alt."}</span>
+      <span className="eyebrow [writing-mode:vertical-rl]">{summit ? "Mytikas" : "Alt."}</span>
       <div className="relative h-40 w-px bg-white/25">
         <motion.div className="absolute inset-x-0 bottom-0 origin-bottom bg-white" style={{ scaleY: smooth, height: "100%" }} />
       </div>

@@ -72,7 +72,7 @@ export function SiteFooter() {
         <span>
           © {site.year} {site.name}
         </span>
-        <span>Photography: {photos.fogForest.credit} unless noted</span>
+        <span>Photography: personal &amp; OurWay archive</span>
       </div>
     </footer>
   );

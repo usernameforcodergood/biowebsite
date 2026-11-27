@@ -27,8 +27,8 @@ export default function BeyondPage() {
         <div className="absolute inset-0 -z-10">
           <Parallax amount={20} className="h-full">
           <Image
-            src={photos.fogForest.src}
-            alt={photos.fogForest.alt}
+            src={photos.olympusStefani.src}
+            alt={photos.olympusStefani.alt}
             fill
             preload
             sizes="100vw"
@@ -89,7 +89,7 @@ export default function BeyondPage() {
             Expedition <span className="italic text-bone/70">archive</span>
           </h2>
           <p className="max-w-sm text-sm leading-relaxed text-bone-mute">
-            Photographs currently from the OurWay archive. Personal photographs will be added and credited as they come in.
+            Personal photographs first — Mount Olympus, the snow, Rome — then photographs from the OurWay archive. Every image is credited.
           </p>
         </div>
         <ExpeditionArchive />

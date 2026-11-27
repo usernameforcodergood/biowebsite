@@ -3,14 +3,83 @@ import type { Photo } from "@/types/content";
 /**
  * Photo library. Paths point to /public/images.
  *
- * The outdoor photos currently come from the OurWay archive and are credited
- * as such. Swap `credit` to "Personal" (and fill `location` / `year`) only for
- * photos from Nikolaos's own trips.
+ * Two sources, always credited:
+ *   - "Personal" — Nikolaos's own photos (public/images/photography)
+ *   - "OurWay archive" — photos from OurWay's activities (public/images/outdoors)
+ * Metadata (including any location data) is stripped when photos are added.
  */
 
 const OURWAY = "OurWay archive";
+const PERSONAL = "Personal";
 
 export const photos = {
+  // ── Personal ──────────────────────────────────────────────────────────
+  olympusSummitFlag: {
+    src: "/images/photography/olympus-summit-flag.jpg",
+    alt: "Two climbers in helmets on a rocky summit beside a sticker-covered pole flying the Greek flag, with ridges and haze far below",
+    width: 1660,
+    height: 2212,
+    location: "Mytikas, Mount Olympus",
+    credit: PERSONAL,
+  },
+  olympusStefani: {
+    src: "/images/photography/olympus-stefani.jpg",
+    alt: "The sheer rock face of Stefani, the Throne of Zeus, glowing orange in low sun under a cap of pink cloud",
+    width: 1660,
+    height: 2212,
+    location: "Stefani, Mount Olympus",
+    credit: PERSONAL,
+  },
+  olympusSummitSelfie: {
+    src: "/images/photography/olympus-summit-selfie.jpg",
+    alt: "Two climbers in helmets grinning on a summit of grey rock, one with arms spread wide, mountains and the sea behind them",
+    width: 2212,
+    height: 1660,
+    location: "Mount Olympus",
+    credit: PERSONAL,
+  },
+  olympusRidges: {
+    src: "/images/photography/olympus-ridges.jpg",
+    alt: "Jagged grey limestone ridges rising into a sky of white and grey cloud",
+    width: 1660,
+    height: 2212,
+    location: "Mount Olympus",
+    credit: PERSONAL,
+  },
+  olympusSummitView: {
+    src: "/images/photography/olympus-summit-view.jpg",
+    alt: "The view from a rocky summit across forested ridges to the coastline and the sea beneath heavy clouds",
+    width: 1660,
+    height: 2212,
+    location: "Mount Olympus",
+    credit: PERSONAL,
+  },
+  snowAscent: {
+    src: "/images/photography/snow-ascent.jpg",
+    alt: "A hiker in a red jacket walking across a wide snowfield toward white peaks and a billowing cloud under a deep blue sky",
+    width: 1660,
+    height: 2212,
+    location: "TODO: location",
+    credit: PERSONAL,
+  },
+  romeColosseum: {
+    src: "/images/photography/rome-colosseum.jpg",
+    alt: "Nikolaos smiling at night in front of the illuminated arches of the Colosseum",
+    width: 1200,
+    height: 1600,
+    location: "Rome, Italy",
+    credit: PERSONAL,
+  },
+  scoutCeremony: {
+    src: "/images/photography/scout-ceremony.jpg",
+    alt: "Scouts in blue uniforms and neckerchiefs at a formal ceremony in an ornate hall, a young scout shaking hands with an official in a suit",
+    width: 2352,
+    height: 1568,
+    location: "TODO: confirm — Scout of the Nation ceremony?",
+    credit: PERSONAL,
+  },
+
+  // ── OurWay archive ────────────────────────────────────────────────────
   autumnPath: {
     src: "/images/outdoors/autumn-path.jpg",
     alt: "A path through an autumn forest, yellow leaves overhead and pine-covered hills beyond",
