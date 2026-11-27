@@ -66,7 +66,7 @@ export default function ContactPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm text-ink-mute">LinkedIn and Instagram coming soon.</p>
+            <p className="mt-4 text-sm text-ink-mute">LinkedIn coming soon.</p>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="eyebrow text-ink-mute">Based in</p>

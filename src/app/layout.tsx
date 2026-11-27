@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/navigation/site-footer";
 import { SiteHeader } from "@/components/navigation/site-header";
 import { AltitudeMeter } from "@/components/ui/altitude-meter";
 import { ConsoleNote } from "@/components/ui/console-note";
-import { site } from "@/content/site";
+import { site, socials } from "@/content/site";
 import { fontVariables } from "@/lib/fonts";
 import "./globals.css";
 
@@ -45,6 +45,7 @@ const personJsonLd = {
   name: site.name,
   url: site.url,
   description: site.description,
+  sameAs: socials.filter((s) => s.icon !== "mail").map((s) => s.href),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

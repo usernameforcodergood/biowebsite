@@ -24,7 +24,7 @@ export interface Photo {
 export interface SocialLink {
   label: string;
   href: string;
-  icon: "github" | "linkedin" | "instagram" | "mail";
+  icon: "github" | "linkedin" | "instagram" | "facebook" | "mail";
 }
 
 export interface Project {
