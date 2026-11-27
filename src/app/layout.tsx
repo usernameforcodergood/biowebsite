@@ -37,7 +37,7 @@ export const viewport: Viewport = {
  * immediately, so a reload mid-intro skips it), and never for reduced motion.
  * A timeout releases the page even if the app bundle fails to load.
  */
-const introScript = `(function(){var d=document.documentElement;try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('nc-intro');var home=location.pathname==='/';var play=home&&!r&&!s;d.dataset.intro=play?'playing':'skip';if(play)sessionStorage.setItem('nc-intro','1')}catch(e){d.dataset.intro='skip'}setTimeout(function(){if(d.dataset.intro==='playing'){d.dataset.intro='done';window.dispatchEvent(new Event('nc:intro-done'))}},8000)})();`;
+const introScript = `(function(){var d=document.documentElement;try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('nc-intro');var home=location.pathname==='/';var play=home&&!r&&!s;d.dataset.intro=play?'playing':'skip';if(play)sessionStorage.setItem('nc-intro','1')}catch(e){d.dataset.intro='skip'}setTimeout(function(){if(d.dataset.intro==='playing'){d.dataset.intro='done';d.dataset.introComplete='1';window.dispatchEvent(new Event('nc:intro-done'));window.dispatchEvent(new Event('nc:intro-complete'))}},9000)})();`;
 
 const personJsonLd = {
   "@context": "https://schema.org",

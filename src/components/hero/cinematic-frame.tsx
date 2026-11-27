@@ -4,6 +4,7 @@ import { Pause, Play } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { heroVideo } from "@/content/photos";
+import { useIntroComplete } from "@/hooks/use-intro-ready";
 import { site } from "@/content/site";
 
 /**
@@ -23,9 +24,12 @@ export function CinematicFrame() {
   const radius = useTransform(scrollYProgress, [0, 1], [32, 20]);
 
   // Autoplay only when visible and motion is welcome; pause off-screen.
+  // Waits until the intro photo has landed in this frame, so the film
+  // starts from the same first frame the visitor is already looking at.
+  const introComplete = useIntroComplete();
   useEffect(() => {
     const el = video.current;
-    if (!el || reduce) return;
+    if (!el || reduce || !introComplete) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) el.play().then(() => setPlaying(true)).catch(() => {});
@@ -38,7 +42,7 @@ export function CinematicFrame() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [reduce]);
+  }, [reduce, introComplete]);
 
   const toggle = () => {
     const el = video.current;
@@ -54,6 +58,7 @@ export function CinematicFrame() {
     <section aria-label="Curiosity without boundaries" className="container-page">
       <motion.div
         ref={ref}
+        data-intro-target
         style={reduce ? { borderRadius: 20 } : { scale, borderRadius: radius }}
         className="relative isolate aspect-[4/5] origin-top overflow-hidden bg-night text-bone sm:aspect-[4/3] lg:aspect-[16/8]"
       >

@@ -4,42 +4,64 @@ import { animate, motion, useMotionValue } from "motion/react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { INTRO_EVENT } from "@/hooks/use-intro-ready";
-import { photos } from "@/content/photos";
+import { INTRO_COMPLETE_EVENT, INTRO_EVENT } from "@/hooks/use-intro-ready";
+import { heroVideo } from "@/content/photos";
 import { site } from "@/content/site";
 
 const EASE = [0.76, 0, 0.24, 1] as const;
 const TILE = "4.75rem"; // half of the 9.5rem tile
 
-type Phase = "count" | "expand" | "exit" | "gone";
+type Phase = "count" | "expand" | "settle" | "gone";
+
+function release() {
+  const html = document.documentElement;
+  html.dataset.intro = "done";
+  window.dispatchEvent(new Event(INTRO_EVENT));
+}
+
+function complete() {
+  const html = document.documentElement;
+  if (html.dataset.intro === "playing") release();
+  html.dataset.introComplete = "1";
+  window.dispatchEvent(new Event(INTRO_COMPLETE_EVENT));
+}
 
 /**
- * Toba-style intro: a small landscape tile and a counter. When the count
- * reaches 100 the tile opens into the full screen, then gives way to the
- * page. Plays once per session; skipped entirely for reduced motion.
+ * Toba-style intro in three movements:
+ *   1. count  — a small tile of the opening film's first frame, and a counter
+ *   2. expand — the tile opens to fill the screen
+ *   3. settle — the photo glides down into the film frame on the home page,
+ *               matching its exact position, crop and corner radius, while
+ *               the page fades in around it. The loader then steps away,
+ *               leaving the identical poster underneath — no visible cut.
+ * Plays once per session, only when a visit starts on the home page.
  */
 export function IntroLoader() {
-  // The intro belongs to the home page only; deep links open straight away.
   const isHome = usePathname() === "/";
   const [phase, setPhase] = useState<Phase>("count");
-
-  // Navigating away mid-intro releases the page immediately.
-  useEffect(() => {
-    const html = document.documentElement;
-    if (!isHome && html.dataset.intro === "playing") {
-      html.dataset.intro = "done";
-      window.dispatchEvent(new Event(INTRO_EVENT));
-    }
-  }, [isHome]);
   const counter = useRef<HTMLSpanElement>(null);
   const progress = useMotionValue(0);
 
-  useEffect(() => {
-    const html = document.documentElement;
-    if (html.dataset.intro !== "playing") return;
+  const root = useRef<HTMLDivElement>(null);
+  const settleClip = useRef<HTMLDivElement>(null);
+  const imageBox = useRef<HTMLDivElement>(null);
+  const shade = useRef<HTMLDivElement>(null);
+  const grade = useRef<HTMLDivElement>(null);
 
+  // Navigating away mid-intro releases the page immediately.
+  useEffect(() => {
+    if (!isHome && document.documentElement.dataset.intro === "playing") complete();
+  }, [isHome]);
+
+  // 1. Count. (When the intro is skipped, remove the hidden loader entirely.)
+  useEffect(() => {
+    if (document.documentElement.dataset.intro !== "playing") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off sync with the pre-paint flag
+      setPhase("gone");
+      return;
+    }
     const controls = animate(0, 100, {
-      duration: 1.9,
+      duration: 1.7,
       ease: [0.65, 0, 0.35, 1],
       onUpdate: (v) => {
         progress.set(v / 100);
@@ -47,23 +69,94 @@ export function IntroLoader() {
       },
       onComplete: () => setPhase("expand"),
     });
-
     // If anything goes wrong, the inline script in <head> releases the page.
     return () => controls.stop();
   }, [progress]);
 
+  // 2. Expand → 3. Settle.
   useEffect(() => {
     if (phase === "expand") {
-      const t = setTimeout(() => setPhase("exit"), 1050);
+      const t = setTimeout(() => setPhase("settle"), 1000);
       return () => clearTimeout(t);
     }
-    if (phase === "exit") {
-      const html = document.documentElement;
-      html.dataset.intro = "done";
-      window.dispatchEvent(new Event(INTRO_EVENT));
-      const t = setTimeout(() => setPhase("gone"), 800);
-      return () => clearTimeout(t);
-    }
+    if (phase !== "settle") return;
+
+    // Hand over first, so the page lays out exactly as it will end up,
+    // then measure the frame on the next frame.
+    release();
+    let cancelled = false;
+    const stops: Array<() => void> = [];
+
+    const raf = requestAnimationFrame(() => {
+      if (cancelled) return;
+      const frame = document.querySelector<HTMLElement>("[data-intro-target]");
+      const video = frame?.querySelector("video");
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const f = frame?.getBoundingClientRect();
+      const v = video?.getBoundingClientRect();
+
+      // No frame on screen (e.g. restored scroll position): simply fade.
+      if (!f || !v || f.top >= vh || f.bottom <= 0) {
+        const a = animate(root.current!, { opacity: 0 }, { duration: 0.7, ease: EASE, onComplete: () => setPhase("gone") });
+        stops.push(() => a.stop());
+        return;
+      }
+
+      const radius = parseFloat(getComputedStyle(frame!).borderTopLeftRadius) || 20;
+      const DURATION = 1.15;
+
+      // Outer clip shrinks from the full screen to the frame's box.
+      stops.push(
+        animate(
+          settleClip.current!,
+          {
+            clipPath: [
+              "inset(0px 0px 0px 0px round 0px)",
+              `inset(${f.top}px ${vw - f.right}px ${vh - f.bottom}px ${f.left}px round ${radius}px)`,
+            ],
+          },
+          { duration: DURATION, ease: EASE },
+        ).stop,
+      );
+
+      // The photo itself moves to where the film sits inside the frame,
+      // so the crop matches the poster underneath exactly.
+      const box = imageBox.current!;
+      box.style.right = "auto";
+      box.style.bottom = "auto";
+      stops.push(
+        animate(
+          box,
+          { top: [0, v.top], left: [0, v.left], width: [vw, v.width], height: [vh, v.height] },
+          { duration: DURATION, ease: EASE },
+        ).stop,
+      );
+
+      // Swap the loader's flat shade for the frame's own gradient.
+      stops.push(animate(shade.current!, { opacity: 0 }, { duration: DURATION * 0.8 }).stop);
+      stops.push(animate(grade.current!, { opacity: 1 }, { duration: DURATION * 0.8 }).stop);
+
+      // The night backdrop dissolves so the page appears around the photo.
+      stops.push(animate(root.current!, { backgroundColor: "rgba(15,17,15,0)" }, { duration: 0.8, ease: EASE }).stop);
+
+      // Once landed, step away: the identical poster is underneath.
+      const t = setTimeout(() => {
+        const a = animate(settleClip.current!, { opacity: 0 }, { duration: 0.45, onComplete: () => setPhase("gone") });
+        stops.push(() => a.stop());
+      }, DURATION * 1000);
+      stops.push(() => clearTimeout(t));
+    });
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      stops.forEach((s) => s());
+    };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "gone") complete();
   }, [phase]);
 
   if (!isHome || phase === "gone") return null;
@@ -71,42 +164,43 @@ export function IntroLoader() {
   const expanded = phase !== "count";
 
   return (
-    <motion.div
+    <div
+      ref={root}
       data-intro-loader
       aria-hidden
-      className="fixed inset-0 z-[100] bg-night text-bone"
-      animate={{ opacity: phase === "exit" ? 0 : 1 }}
-      transition={{ duration: 0.8, ease: EASE }}
+      className="pointer-events-none fixed inset-0 z-[100] text-bone"
+      style={{ backgroundColor: "rgb(15,17,15)" }}
     >
-      {/* Landscape: clipped to a tile, then opened to full screen */}
-      <motion.div
-        className="absolute inset-0 bg-night-soft"
-        initial={{ clipPath: `inset(calc(50% - ${TILE}) calc(50% - ${TILE}) round 1.5rem)`, scale: 1 }}
-        animate={{
-          clipPath: expanded
-            ? "inset(0% 0% round 0rem)"
-            : `inset(calc(50% - ${TILE}) calc(50% - ${TILE}) round 1.5rem)`,
-        }}
-        transition={{ duration: 1.05, ease: EASE }}
-      >
+      <div ref={settleClip} className="absolute inset-0">
+        {/* Tile → full screen */}
         <motion.div
-          className="absolute inset-0"
-          initial={{ scale: 1.25 }}
-          animate={{ scale: expanded ? 1 : 1.25 }}
-          transition={{ duration: 1.3, ease: EASE }}
+          className="absolute inset-0 bg-night-soft"
+          initial={{ clipPath: `inset(calc(50% - ${TILE}) calc(50% - ${TILE}) round 1.5rem)` }}
+          animate={{
+            clipPath: expanded
+              ? "inset(0% 0% round 0rem)"
+              : `inset(calc(50% - ${TILE}) calc(50% - ${TILE}) round 1.5rem)`,
+          }}
+          transition={{ duration: 1, ease: EASE }}
         >
-          <Image
-            src={photos.cairnClouds.src}
-            alt=""
-            fill
-            preload
-            sizes="100vw"
-            quality={75}
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-night/25" />
+          <div ref={imageBox} className="absolute inset-0">
+            <motion.div
+              className="absolute inset-0"
+              initial={{ scale: 1.25 }}
+              animate={{ scale: expanded ? 1 : 1.25 }}
+              transition={{ duration: 1.25, ease: EASE }}
+            >
+              {/* Same file as the film's poster, unoptimised so the pixels match. */}
+              <Image src={heroVideo.poster} alt="" fill preload unoptimized sizes="100vw" className="object-cover" />
+            </motion.div>
+            <div ref={shade} className="absolute inset-0 bg-night/25" />
+            <div
+              ref={grade}
+              className="absolute inset-0 bg-gradient-to-t from-night/75 via-night/10 to-night/30 opacity-0"
+            />
+          </div>
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* Chrome around the tile */}
       <motion.div
@@ -138,6 +232,6 @@ export function IntroLoader() {
           Field Journal — Vol. 01
         </p>
       </motion.div>
-    </motion.div>
+    </div>
   );
 }

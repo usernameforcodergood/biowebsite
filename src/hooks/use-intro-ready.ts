@@ -5,25 +5,42 @@ import { useSyncExternalStore } from "react";
 /**
  * The intro loader sets <html data-intro="…">:
  *   "playing" → loader on screen
- *   "done"    → loader finished this visit
- *   "skip"    → loader not shown (seen this session, or reduced motion)
- * Hero animations wait until it is no longer "playing".
+ *   "done"    → loader is handing over to the page (or has finished)
+ *   "skip"    → loader not shown (deep link, seen this session, reduced motion)
+ * and <html data-intro-complete> once the loader has fully left the screen.
+ *
+ * Hero text waits for "ready" (the handover); the film waits for "complete",
+ * so it starts from the exact frame the loader photo landed on.
  */
 export const INTRO_EVENT = "nc:intro-done";
+export const INTRO_COMPLETE_EVENT = "nc:intro-complete";
 
 function subscribe(callback: () => void) {
   window.addEventListener(INTRO_EVENT, callback);
-  return () => window.removeEventListener(INTRO_EVENT, callback);
+  window.addEventListener(INTRO_COMPLETE_EVENT, callback);
+  return () => {
+    window.removeEventListener(INTRO_EVENT, callback);
+    window.removeEventListener(INTRO_COMPLETE_EVENT, callback);
+  };
 }
 
-function getSnapshot() {
-  return document.documentElement.dataset.intro !== "playing";
-}
-
-function getServerSnapshot() {
-  return false;
-}
+const getServerSnapshot = () => false;
 
 export function useIntroReady() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.dataset.intro !== "playing",
+    getServerSnapshot,
+  );
+}
+
+export function useIntroComplete() {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const d = document.documentElement.dataset;
+      return d.intro === "skip" || d.introComplete === "1";
+    },
+    getServerSnapshot,
+  );
 }
