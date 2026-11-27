@@ -25,6 +25,10 @@ export function SplitWords({ lines, className, lineClassName, delay = 0, stagger
   const play = afterIntro ? ready : true;
   let index = 0;
 
+  // Cap the cascade so long headings are fully readable within ~1s.
+  const wordCount = lines.reduce((n, l) => n + l.split(" ").length, 0);
+  const step = Math.min(stagger, 0.35 / Math.max(wordCount, 1));
+
   return (
     <span className={cn("block", className)}>
       <span className="sr-only">{lines.join(" ")}</span>
@@ -43,7 +47,7 @@ export function SplitWords({ lines, className, lineClassName, delay = 0, stagger
                         ? { animate: { y: "0%" } }
                         : { whileInView: { y: "0%" }, viewport: { once: true, margin: "0px 0px -10% 0px" } }
                       : {})}
-                    transition={{ duration: 1, ease: EASE, delay: delay + i * stagger }}
+                    transition={{ duration: 0.85, ease: EASE, delay: delay + i * step }}
                   >
                     {word}
                   </motion.span>

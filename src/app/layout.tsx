@@ -32,11 +32,12 @@ export const viewport: Viewport = {
 };
 
 /**
- * Runs before first paint: decides whether the intro plays, so returning
- * visitors and reduced-motion users never see a flash of the loader.
+ * Runs before first paint: decides whether the intro plays. It plays only
+ * when the visit starts on the home page, once per session (the flag is set
+ * immediately, so a reload mid-intro skips it), and never for reduced motion.
  * A timeout releases the page even if the app bundle fails to load.
  */
-const introScript = `(function(){var d=document.documentElement;try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('nc-intro');d.dataset.intro=(r||s)?'skip':'playing'}catch(e){d.dataset.intro='skip'}setTimeout(function(){if(d.dataset.intro==='playing'){d.dataset.intro='done';window.dispatchEvent(new Event('nc:intro-done'))}},8000)})();`;
+const introScript = `(function(){var d=document.documentElement;try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('nc-intro');var home=location.pathname==='/';var play=home&&!r&&!s;d.dataset.intro=play?'playing':'skip';if(play)sessionStorage.setItem('nc-intro','1')}catch(e){d.dataset.intro='skip'}setTimeout(function(){if(d.dataset.intro==='playing'){d.dataset.intro='done';window.dispatchEvent(new Event('nc:intro-done'))}},8000)})();`;
 
 const personJsonLd = {
   "@context": "https://schema.org",

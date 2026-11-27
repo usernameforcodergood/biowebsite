@@ -2,6 +2,7 @@
 
 import { animate, motion, useMotionValue } from "motion/react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { INTRO_EVENT } from "@/hooks/use-intro-ready";
 import { photos } from "@/content/photos";
@@ -18,7 +19,18 @@ type Phase = "count" | "expand" | "exit" | "gone";
  * page. Plays once per session; skipped entirely for reduced motion.
  */
 export function IntroLoader() {
+  // The intro belongs to the home page only; deep links open straight away.
+  const isHome = usePathname() === "/";
   const [phase, setPhase] = useState<Phase>("count");
+
+  // Navigating away mid-intro releases the page immediately.
+  useEffect(() => {
+    const html = document.documentElement;
+    if (!isHome && html.dataset.intro === "playing") {
+      html.dataset.intro = "done";
+      window.dispatchEvent(new Event(INTRO_EVENT));
+    }
+  }, [isHome]);
   const counter = useRef<HTMLSpanElement>(null);
   const progress = useMotionValue(0);
 
@@ -47,9 +59,6 @@ export function IntroLoader() {
     }
     if (phase === "exit") {
       const html = document.documentElement;
-      try {
-        sessionStorage.setItem("nc-intro", "1");
-      } catch {}
       html.dataset.intro = "done";
       window.dispatchEvent(new Event(INTRO_EVENT));
       const t = setTimeout(() => setPhase("gone"), 800);
@@ -57,7 +66,7 @@ export function IntroLoader() {
     }
   }, [phase]);
 
-  if (phase === "gone") return null;
+  if (!isHome || phase === "gone") return null;
 
   const expanded = phase !== "count";
 

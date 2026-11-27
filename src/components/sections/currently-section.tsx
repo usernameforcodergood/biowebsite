@@ -24,16 +24,19 @@ export function CurrentlySection() {
 
         <dl className="border-t border-line md:col-span-8 lg:col-span-7">
           {currently.items.map((item, i) => (
-            <Reveal key={`${item.label}-${i}`} delay={i * 0.05} y={16}>
-              <div className="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-line py-5 sm:grid-cols-[9rem_1fr] md:py-6">
-                <dt className="eyebrow pt-2 text-ink-mute">{item.label}</dt>
-                <dd>
-                  <p className="font-serif text-[clamp(1.35rem,2.2vw,1.75rem)] leading-tight">
-                    <Copy value={item.value} className="text-[0.8em]" />
-                  </p>
-                  {item.detail && <p className="mt-1 text-sm text-ink-soft">{item.detail}</p>}
-                </dd>
-              </div>
+            <Reveal
+              key={`${item.label}-${i}`}
+              delay={i * 0.05}
+              y={16}
+              className="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-line py-5 sm:grid-cols-[9rem_1fr] md:py-6"
+            >
+              <dt className="eyebrow pt-2 text-ink-mute">{item.label}</dt>
+              <dd>
+                <p className="font-serif text-[clamp(1.35rem,2.2vw,1.75rem)] leading-tight">
+                  <Copy value={item.value} className="text-[0.8em]" />
+                </p>
+                {item.detail && <p className="mt-1 text-sm text-ink-soft">{item.detail}</p>}
+              </dd>
             </Reveal>
           ))}
         </dl>

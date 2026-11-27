@@ -69,7 +69,7 @@ export const photos = {
   },
   refugeEvening: {
     src: "/images/outdoors/refuge-evening.jpg",
-    alt: "A group gathered inside a mountain refuge in the evening",
+    alt: "A large group posing together indoors, in a room with wooden furniture and framed pictures",
     width: 2400,
     height: 1006,
     location: "TODO: location",
@@ -77,7 +77,7 @@ export const photos = {
   },
   ridgeCrest: {
     src: "/images/outdoors/ridge-crest.jpg",
-    alt: "Hikers climbing a grassy ridge under a wide sky full of clouds",
+    alt: "A line of hikers reaching the top of a bare, grassy hill under a wide sky full of clouds",
     width: 2400,
     height: 1604,
     location: "TODO: location",
@@ -85,7 +85,7 @@ export const photos = {
   },
   slopeAscent: {
     src: "/images/outdoors/slope-ascent.jpg",
-    alt: "A line of hikers on the crest of a bare hill against a blue sky",
+    alt: "Hikers with poles climbing a steep grassy ridge in single file",
     width: 2400,
     height: 1604,
     location: "TODO: location",
@@ -101,10 +101,10 @@ export const photos = {
   },
   summitFlag: {
     src: "/images/outdoors/summit-flag.jpg",
-    alt: "A Greek flag on the summit of Profitis Ilias, Kissavos, with the sun low over the ridge",
+    alt: "A large group of hikers on a rocky summit holding an OurWay flag, with snow-capped mountains behind them",
     width: 2400,
     height: 1800,
-    location: "Profitis Ilias, Kissavos",
+    location: "TODO: location",
     credit: OURWAY,
   },
   summitMarker: {

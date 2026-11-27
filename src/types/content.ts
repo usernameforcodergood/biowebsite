@@ -43,7 +43,62 @@ export interface Project {
   /** Screenshot floating on the backdrop. Omit for a placeholder frame. */
   screen?: Photo;
   url?: string;
+  repo?: string;
   featured?: boolean;
+  caseStudy: CaseStudy;
+}
+
+/** Each field is prose; use "TODO:" for sections only Nikolaos can write. */
+export interface CaseStudy {
+  overview: string;
+  objective: string;
+  contribution: string;
+  stack: string[];
+  /** Concrete technical points, written as short statements. */
+  highlights: string[];
+  process: string;
+  challenges: string;
+  lessons: string;
+  gallery?: Photo[];
+}
+
+export interface TimelineEntry {
+  year: string;
+  title: string;
+  place?: string;
+  detail?: string;
+  dimension: Dimension;
+  /** Still ongoing. */
+  present?: boolean;
+}
+
+export interface ExperienceEntry {
+  role: string;
+  organisation: string;
+  period: string;
+  detail: string;
+}
+
+export interface ArchivePhoto extends Photo {
+  id: string;
+  category: "Summits" | "Trails" | "Forests" | "Places" | "People";
+}
+
+export type NoteBlock =
+  | { type: "p"; text: string }
+  | { type: "h2"; text: string }
+  | { type: "quote"; text: string }
+  | { type: "list"; items: string[] };
+
+export interface Note {
+  slug: string;
+  title: string;
+  excerpt: string;
+  date: string; // ISO yyyy-mm-dd
+  category: "Technology" | "Programming" | "Thoughts" | "Travel" | "Lessons";
+  dimension: Dimension;
+  readingMinutes: number;
+  body: NoteBlock[];
 }
 
 export interface CurrentlyItem {

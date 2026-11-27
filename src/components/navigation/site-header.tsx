@@ -60,6 +60,10 @@ export function SiteHeader() {
     };
   }, [open]);
 
+  // Dark pages (the documentary chapters) get a night header — unless the
+  // paper-coloured mobile menu is open on top of them.
+  const night = pathname.startsWith("/beyond") && !open;
+
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
@@ -73,8 +77,12 @@ export function SiteHeader() {
 
       <header
         className={cn(
-          "sticky top-0 z-50 transition-[background-color,box-shadow] duration-500",
-          scrolled || open ? "bg-paper/95 shadow-[0_1px_0_var(--color-line)]" : "bg-paper/0",
+          "sticky top-0 z-50 transition-[background-color,box-shadow,color] duration-500",
+          night
+            ? cn("text-bone", scrolled ? "bg-night/95 shadow-[0_1px_0_var(--color-night-line)]" : "bg-night/0")
+            : scrolled || open
+              ? "bg-paper/95 shadow-[0_1px_0_var(--color-line)]"
+              : "bg-paper/0",
         )}
       >
         <div className="container-page flex h-16 items-center justify-between md:h-20">
@@ -92,7 +100,12 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className="group relative font-serif text-[1.05rem] text-ink-soft transition-colors hover:text-ink aria-[current=page]:text-ink"
+                    className={cn(
+                      "group relative font-serif text-[1.05rem] transition-colors",
+                      night
+                        ? "text-bone/75 hover:text-bone aria-[current=page]:text-bone"
+                        : "text-ink-soft hover:text-ink aria-[current=page]:text-ink",
+                    )}
                   >
                     {item.label}
                     <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:origin-left group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" />
@@ -102,7 +115,10 @@ export function SiteHeader() {
             </ul>
             <Link
               href="/contact"
-              className="rounded-full bg-ink px-5 py-2.5 font-serif text-[1.05rem] leading-none text-paper transition-colors hover:bg-forest"
+              className={cn(
+                "rounded-full px-5 py-2.5 font-serif text-[1.05rem] leading-none transition-colors",
+                night ? "bg-bone text-night hover:bg-olive-tint" : "bg-ink text-paper hover:bg-forest",
+              )}
             >
               Contact
             </Link>
@@ -119,13 +135,13 @@ export function SiteHeader() {
             <span aria-hidden className="relative block h-3 w-5">
               <span
                 className={cn(
-                  "absolute left-0 h-px w-full bg-ink transition-transform duration-500",
+                  "absolute left-0 h-px w-full bg-current transition-transform duration-500",
                   open ? "top-1.5 rotate-45" : "top-0",
                 )}
               />
               <span
                 className={cn(
-                  "absolute left-0 h-px w-full bg-ink transition-transform duration-500",
+                  "absolute left-0 h-px w-full bg-current transition-transform duration-500",
                   open ? "top-1.5 -rotate-45" : "top-3",
                 )}
               />
