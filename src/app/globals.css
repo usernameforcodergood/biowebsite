@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+/* ───────────────────────────── Design tokens ───────────────────────────── */
+
+@theme {
+  /* Paper (light, default surface) */
+  --color-paper: #f3f0e8;
+  --color-paper-deep: #e9e5da;
+  --color-ink: #151613;
+  --color-ink-soft: #4f524a;
+  --color-ink-mute: #6b6d64; /* ≥ 4.5:1 on paper for small labels */
+  --color-line: #d8d3c6;
+
+  /* Night (cinematic sections) */
+  --color-night: #0f110f;
+  --color-night-soft: #1a1d1a;
+  --color-bone: #ece8df;
+  --color-bone-mute: #a5a69c;
+  --color-night-line: #2c302b;
+
+  /* Accents — use sparingly */
+  --color-olive: #687048;
+  --color-olive-tint: #dfe3cb;
+  --color-forest: #26332a;
+  --color-slate: #4c565c;
+  --color-mist: #8d9aa0;
+
+  --font-serif: var(--font-instrument-serif), "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-frame: 1.25rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --animate-marquee: marquee var(--marquee-duration, 60s) linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* ───────────────────────────── Base ───────────────────────────── */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    background: var(--color-olive);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-olive);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* ───────────────────────────── Utilities ───────────────────────────── */
+
+@utility container-page {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+}
+
+/* ───────────────────────────── Intro loader ───────────────────────────── */
+
+/* Visitors who already saw the intro this session, or prefer reduced
+   motion, never see it (flag set by an inline script before paint). */
+html[data-intro="skip"] [data-intro-loader],
+html[data-intro="done"] [data-intro-loader] {
+  display: none;
+}
+
+html[data-intro="playing"] body {
+  overflow: hidden;
+}
+
+/* Safety net: if JavaScript never runs, the loader removes itself. */
+[data-intro-loader] {
+  animation: intro-failsafe 0s linear 8s forwards;
+}
+
+@keyframes intro-failsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* ───────────────────────────── Page transitions ───────────────────────────── */
+
+::view-transition-old(.page) {
+  animation: 220ms var(--ease-in-out-quart) both page-out;
+}
+
+::view-transition-new(.page) {
+  animation: 520ms var(--ease-out-expo) 120ms both page-in;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* ───────────────────────────── Lenis ───────────────────────────── */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* ───────────────────────────── Reduced motion ───────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
