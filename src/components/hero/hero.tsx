@@ -33,7 +33,7 @@ export function Hero() {
       <Reveal afterIntro delay={0.9} y={16} className="mt-10 flex flex-col gap-6 md:mt-12 md:flex-row md:items-end md:justify-between">
         <p className="max-w-md text-[0.95rem] leading-relaxed text-ink-soft">{hero.sub}</p>
 
-        <ul className="flex items-center gap-2" aria-label="Elsewhere">
+        <ul className="flex flex-wrap items-center gap-2" aria-label="Elsewhere">
           {socials.map((s) => (
             <li key={s.href}>
               <a

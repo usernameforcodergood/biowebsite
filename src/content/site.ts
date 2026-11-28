@@ -33,11 +33,11 @@ export const nav = [
   { label: "Notes", href: "/notes" },
 ] as const;
 
-/** Only verified links belong here. LinkedIn waits for a URL. */
+/** Only verified links belong here. */
 export const socials: SocialLink[] = [
   { label: "Email", href: `mailto:${site.email}`, icon: "mail" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/nickolas-chantziaras-b82b60452/", icon: "linkedin" },
   { label: "GitHub", href: "https://github.com/usernameforcodergood", icon: "github" },
   { label: "Instagram", href: "https://www.instagram.com/nick_chantz/", icon: "instagram" },
   { label: "Facebook", href: "https://www.facebook.com/profile.php?id=100075257371750", icon: "facebook" },
-  // { label: "LinkedIn", href: "https://www.linkedin.com/in/TODO", icon: "linkedin" },
 ];
