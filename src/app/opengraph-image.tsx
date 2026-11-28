@@ -7,13 +7,13 @@ export const alt = "Nikolaos Chantziaras — Technology. Exploration. Creation."
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Share card: the opening film's still, the name, and the three pillars. */
+/** Share card: Stefani on Mount Olympus, the name, and the three pillars. */
 /** File reads are cached so the card can be prerendered at build time. */
 async function loadImages() {
   "use cache";
   const toSrc = (b: Buffer) => `data:image/jpeg;base64,${b.toString("base64")}`;
   const [still, portrait] = await Promise.all([
-    readFile(join(process.cwd(), "public/videos/hero-poster.jpg")),
+    readFile(join(process.cwd(), "public/images/photography/olympus-stefani.jpg")),
     readFile(join(process.cwd(), "public/images/portraits/nikolaos.jpg")),
   ]);
   return { still: toSrc(still), portrait: toSrc(portrait) };
@@ -26,7 +26,7 @@ export default async function OpengraphImage() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#0f110f" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={still} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 630, objectFit: "cover", opacity: 0.6 }} />
+        <img src={still} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 630, objectFit: "cover", objectPosition: "50% 62%", opacity: 0.7 }} />
         <div
           style={{
             position: "absolute",

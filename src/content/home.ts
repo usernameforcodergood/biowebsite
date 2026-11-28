@@ -68,7 +68,7 @@ export const beyond = {
   eyebrow: "Beyond technology",
   title: "The other half of the archive.",
   body: "Scouting since 2012 — and Scout of the Nation, the highest Greek scouting distinction, awarded by the President of the Hellenic Republic for personal development, community service and active citizenship. Assistant Cub Scout leader. Team leader for children from Ukraine at a seven-day camp. The Expedition Archive collects the trails in between.",
-  images: [photos.olympusStefani, photos.olympusSummitSelfie, photos.snowAscent],
+  images: [photos.olympusSummitFlag, photos.olympusSummitSelfie, photos.romeColosseum],
 };
 
 export const archiveStrip = [

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { INTRO_COMPLETE_EVENT, INTRO_EVENT } from "@/hooks/use-intro-ready";
-import { heroVideo } from "@/content/photos";
+import { heroSequence } from "@/content/photos";
 import { site } from "@/content/site";
 
 const EASE = [0.76, 0, 0.24, 1] as const;
@@ -28,12 +28,12 @@ function complete() {
 
 /**
  * Toba-style intro in three movements:
- *   1. count  — a small tile of the opening film's first frame, and a counter
+ *   1. count  — a small tile of the opening photograph, and a counter
  *   2. expand — the tile opens to fill the screen
- *   3. settle — the photo glides down into the film frame on the home page,
+ *   3. settle — the photo glides down into the photo frame on the home page,
  *               matching its exact position, crop and corner radius, while
  *               the page fades in around it. The loader then steps away,
- *               leaving the identical poster underneath — no visible cut.
+ *               leaving the identical photograph underneath — no visible cut.
  * Plays once per session, only when a visit starts on the home page.
  */
 export function IntroLoader() {
@@ -90,11 +90,11 @@ export function IntroLoader() {
     const raf = requestAnimationFrame(() => {
       if (cancelled) return;
       const frame = document.querySelector<HTMLElement>("[data-intro-target]");
-      const video = frame?.querySelector("video");
+      const photo = frame?.querySelector<HTMLElement>("[data-intro-image]");
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const f = frame?.getBoundingClientRect();
-      const v = video?.getBoundingClientRect();
+      const v = photo?.getBoundingClientRect();
 
       // No frame on screen (e.g. restored scroll position): simply fade.
       if (!f || !v || f.top >= vh || f.bottom <= 0) {
@@ -120,8 +120,8 @@ export function IntroLoader() {
         ).stop,
       );
 
-      // The photo itself moves to where the film sits inside the frame,
-      // so the crop matches the poster underneath exactly.
+      // The photo itself moves to where the photo layer sits inside the frame,
+      // so the crop matches the image underneath exactly.
       const box = imageBox.current!;
       box.style.right = "auto";
       box.style.bottom = "auto";
@@ -140,7 +140,7 @@ export function IntroLoader() {
       // The night backdrop dissolves so the page appears around the photo.
       stops.push(animate(root.current!, { backgroundColor: "rgba(15,17,15,0)" }, { duration: 0.8, ease: EASE }).stop);
 
-      // Once landed, step away: the identical poster is underneath.
+      // Once landed, step away: the identical photograph is underneath.
       const t = setTimeout(() => {
         const a = animate(settleClip.current!, { opacity: 0 }, { duration: 0.45, onComplete: () => setPhase("gone") });
         stops.push(() => a.stop());
@@ -190,8 +190,17 @@ export function IntroLoader() {
               animate={{ scale: expanded ? 1 : 1.25 }}
               transition={{ duration: 1.25, ease: EASE }}
             >
-              {/* Same file as the film's poster, unoptimised so the pixels match. */}
-              <Image src={heroVideo.poster} alt="" fill preload unoptimized sizes="100vw" className="object-cover" />
+              {/* Same file and framing as the first photo in the home page frame. */}
+              <Image
+                src={heroSequence[0].src}
+                alt=""
+                fill
+                preload
+                unoptimized
+                sizes="100vw"
+                className="object-cover"
+                style={{ objectPosition: heroSequence[0].focus }}
+              />
             </motion.div>
             <div ref={shade} className="absolute inset-0 bg-night/25" />
             <div

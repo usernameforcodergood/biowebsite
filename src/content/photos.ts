@@ -202,12 +202,15 @@ export const photos = {
   },
 } satisfies Record<string, Photo>;
 
-export const heroVideo = {
-  poster: "/videos/hero-poster.jpg",
-  sources: [
-    { src: "/videos/hero-854.mp4", media: "(max-width: 767px)" },
-    { src: "/videos/hero-1440.mp4" },
-  ],
-  caption: "Kissavos, Greece",
-  credit: OURWAY,
-};
+/**
+ * The establishing shot on the home page: a slow sequence of personal
+ * photographs. `focus` is the CSS object-position that keeps the subject in
+ * view when a portrait photo fills the wide frame. The first slide is also
+ * the intro loader's image, so the two must stay identical.
+ */
+export const heroSequence: Array<Photo & { focus: string }> = [
+  { ...photos.olympusStefani, focus: "50% 62%" },
+  { ...photos.olympusSummitView, focus: "50% 58%" },
+  { ...photos.snowAscent, focus: "50% 58%" },
+  { ...photos.olympusRidges, focus: "50% 55%" },
+];

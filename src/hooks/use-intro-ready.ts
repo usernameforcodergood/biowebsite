@@ -9,8 +9,8 @@ import { useSyncExternalStore } from "react";
  *   "skip"    → loader not shown (deep link, seen this session, reduced motion)
  * and <html data-intro-complete> once the loader has fully left the screen.
  *
- * Hero text waits for "ready" (the handover); the film waits for "complete",
- * so it starts from the exact frame the loader photo landed on.
+ * Hero text waits for "ready" (the handover); the photo sequence waits for "complete",
+ * so it starts from the exact photo the loader landed on.
  */
 export const INTRO_EVENT = "nc:intro-done";
 export const INTRO_COMPLETE_EVENT = "nc:intro-complete";
