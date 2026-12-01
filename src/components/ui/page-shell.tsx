@@ -3,10 +3,19 @@ import { Reveal } from "@/components/animations/reveal";
 import { SplitWords } from "@/components/animations/split-words";
 import { cn } from "@/lib/utils";
 
+/**
+ * View-transition classes for every page: a cross-fade by default, and a
+ * directional wipe when the visitor switches between CV and Developer mode.
+ */
+export const pageTransition = {
+  enter: { "mode-cv": "mode-enter-cv", "mode-developer": "mode-enter-developer", default: "page" },
+  exit: { "mode-cv": "mode-exit", "mode-developer": "mode-exit", default: "page" },
+};
+
 /** Wraps every page so route changes cross-fade (see globals.css `.page`). */
 export function PageShell({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <ViewTransition enter={{ default: "page" }} exit={{ default: "page" }} default="none">
+    <ViewTransition enter={pageTransition.enter} exit={pageTransition.exit} default="none">
       <div className={cn("pb-24 md:pb-36", className)}>{children}</div>
     </ViewTransition>
   );

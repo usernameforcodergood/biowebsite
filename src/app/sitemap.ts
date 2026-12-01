@@ -4,7 +4,7 @@ import { projects } from "@/content/projects";
 import { site } from "@/content/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/about", "/projects", "/beyond", "/notes", "/contact"].map((path) => ({
+  const pages = ["", "/about", "/projects", "/beyond", "/notes", "/cv", "/developer", "/contact"].map((path) => ({
     url: `${site.url}${path}`,
     changeFrequency: "monthly" as const,
     priority: path === "" ? 1 : 0.8,

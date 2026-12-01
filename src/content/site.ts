@@ -33,6 +33,35 @@ export const nav = [
   { label: "Notes", href: "/notes" },
 ] as const;
 
+/**
+ * Navigation for each side of the site. The header renders both and CSS
+ * shows the one matching <html data-mode>, so it never flickers.
+ */
+export const modeNav = {
+  cv: {
+    links: [
+      { label: "Profile", href: "/cv" },
+      { label: "Experience", href: "/cv#experience" },
+      { label: "Skills", href: "/cv#skills" },
+      { label: "About", href: "/about" },
+      { label: "Beyond", href: "/beyond" },
+    ],
+    cta: { label: "Contact", href: "/cv#contact" },
+  },
+  developer: {
+    links: [
+      { label: "Work", href: "/projects" },
+      { label: "Services", href: "/developer#services" },
+      { label: "Stack", href: "/developer#stack" },
+      { label: "Notes", href: "/notes" },
+    ],
+    cta: { label: "Start a project", href: "/developer#request" },
+  },
+} as const;
+
+/** A CV file in /public, e.g. "/cv/nikolaos-chantziaras-cv.pdf". Until set, the CV page offers "Save as PDF" instead. */
+export const cvPdf: string | null = null;
+
 /** Only verified links belong here. */
 export const socials: SocialLink[] = [
   { label: "Email", href: `mailto:${site.email}`, icon: "mail" },

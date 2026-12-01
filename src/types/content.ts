@@ -107,6 +107,28 @@ export interface CurrentlyItem {
   detail?: string;
 }
 
+/** A service category on the Workshop page. */
+export interface ServiceCategory {
+  id: string;
+  /** Rendered as "plain *accent*" — the accent is set in italic serif. */
+  title: [plain: string, accent: string];
+  /** One plain-language sentence: what it is. */
+  summary: string;
+  /** What problems it solves, in the visitor's terms. */
+  solves: string;
+  /** Concrete things that could be built. */
+  examples: string[];
+  /** The services in this category. */
+  includes: string[];
+  /** Options pre-selected in the request form by "Start a project like this". */
+  needs: string[];
+}
+
+export interface ProcessStep {
+  title: string;
+  detail: string;
+}
+
 export interface DimensionEntry {
   id: Dimension;
   numeral: string;

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { SmoothScroll } from "@/components/animations/smooth-scroll";
 import { IntroLoader } from "@/components/hero/intro-loader";
 import { SiteFooter } from "@/components/navigation/site-footer";
+import { ModeSync } from "@/components/navigation/mode-switch";
+import { modeScript } from "@/lib/mode";
 import { SiteHeader } from "@/components/navigation/site-header";
 import { AltitudeMeter } from "@/components/ui/altitude-meter";
 import { ConsoleNote } from "@/components/ui/console-note";
@@ -53,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${fontVariables} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
+        <script dangerouslySetInnerHTML={{ __html: modeScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
@@ -61,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-dvh flex-col">
         <SmoothScroll>
           <IntroLoader />
+          <ModeSync />
           <SiteHeader />
           <main id="main" className="flex-1">
             {children}
