@@ -5,11 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { nav, site, socials } from "@/content/site";
+import { modeNav, site, socials } from "@/content/site";
 import { SocialIcon } from "@/components/ui/icons";
+import type { Mode } from "@/lib/mode";
 import { cn } from "@/lib/utils";
+import { ModeSwitch } from "./mode-switch";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
+const MODES: Mode[] = ["cv", "developer"];
 
 export function Avatar({ className }: { className?: string }) {
   return (
@@ -60,11 +63,12 @@ export function SiteHeader() {
     };
   }, [open]);
 
-  // Dark pages (the documentary chapters) get a night header — unless the
-  // paper-coloured mobile menu is open on top of them.
-  const night = pathname.startsWith("/beyond") && !open;
+  // Dark pages (the documentary chapters and Developer mode) get a night
+  // header — unless the paper-coloured mobile menu is open on top of them.
+  const night = (pathname.startsWith("/beyond") || pathname.startsWith("/developer")) && !open;
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  // Section links ("/cv#skills") are never marked current; page links are.
+  const isActive = (href: string) => !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`));
 
   return (
     <>
@@ -76,6 +80,7 @@ export function SiteHeader() {
       </a>
 
       <header
+        data-print="hide"
         className={cn(
           "sticky top-0 z-50 transition-[background-color,box-shadow,color] duration-500",
           night
@@ -85,68 +90,78 @@ export function SiteHeader() {
               : "bg-paper/0",
         )}
       >
-        <div className="container-page flex h-16 items-center justify-between md:h-20">
-          <Link href="/" className="group flex items-center gap-3" aria-label={`${site.name} — home`}>
+        <div className="container-page flex h-16 items-center justify-between gap-3 md:h-20">
+          <Link href="/" className="group flex min-w-0 items-center gap-3" aria-label={`${site.name} — home`}>
             <Avatar />
-            <span className="font-serif text-lg leading-none tracking-tight md:text-xl">
-              {site.name}
-            </span>
+            <span className="hidden font-serif text-lg leading-none tracking-tight sm:inline md:text-xl">{site.name}</span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
-            <ul className="flex items-center gap-7">
-              {nav.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={isActive(item.href) ? "page" : undefined}
-                    className={cn(
-                      "group relative font-serif text-[1.05rem] transition-colors",
-                      night
-                        ? "text-bone/75 hover:text-bone aria-[current=page]:text-bone"
-                        : "text-ink-soft hover:text-ink aria-[current=page]:text-ink",
-                    )}
-                  >
-                    {item.label}
-                    <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:origin-left group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" />
-                  </Link>
-                </li>
+          <div className="flex items-center gap-3 lg:gap-8">
+            <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+              {MODES.map((mode) => (
+                <ul key={mode} data-mode-only={mode} className="flex items-center gap-6 xl:gap-7">
+                  {modeNav[mode].links.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={isActive(item.href) ? "page" : undefined}
+                        className={cn(
+                          "group relative font-serif text-[1.05rem] transition-colors",
+                          night
+                            ? "text-bone/75 hover:text-bone aria-[current=page]:text-bone"
+                            : "text-ink-soft hover:text-ink aria-[current=page]:text-ink",
+                        )}
+                      >
+                        {item.label}
+                        <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:origin-left group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               ))}
-            </ul>
-            <Link
-              href="/contact"
-              className={cn(
-                "rounded-full px-5 py-2.5 font-serif text-[1.05rem] leading-none transition-colors",
-                night ? "bg-bone text-night hover:bg-olive-tint" : "bg-ink text-paper hover:bg-forest",
-              )}
-            >
-              Contact
-            </Link>
-          </nav>
+            </nav>
 
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            className="relative -mr-2 flex h-11 items-center gap-2 px-2 md:hidden"
-          >
-            <span className="eyebrow">{open ? "Close" : "Menu"}</span>
-            <span aria-hidden className="relative block h-3 w-5">
-              <span
+            <ModeSwitch night={night} />
+
+            {MODES.map((mode) => (
+              <Link
+                key={mode}
+                data-mode-only={mode}
+                href={modeNav[mode].cta.href}
                 className={cn(
-                  "absolute left-0 h-px w-full bg-current transition-transform duration-500",
-                  open ? "top-1.5 rotate-45" : "top-0",
+                  "hidden rounded-full px-5 py-2.5 font-serif text-[1.05rem] leading-none whitespace-nowrap transition-colors lg:inline-block",
+                  night ? "bg-bone text-night hover:bg-olive-tint" : "bg-ink text-paper hover:bg-forest",
                 )}
-              />
-              <span
-                className={cn(
-                  "absolute left-0 h-px w-full bg-current transition-transform duration-500",
-                  open ? "top-1.5 -rotate-45" : "top-3",
-                )}
-              />
-            </span>
-          </button>
+              >
+                {modeNav[mode].cta.label}
+              </Link>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              className="relative -mr-2 flex h-11 items-center gap-2 px-2 lg:hidden"
+            >
+              <span className="eyebrow hidden sm:inline">{open ? "Close" : "Menu"}</span>
+              <span className="sr-only sm:hidden">{open ? "Close menu" : "Menu"}</span>
+              <span aria-hidden className="relative block h-3 w-5">
+                <span
+                  className={cn(
+                    "absolute left-0 h-px w-full bg-current transition-transform duration-500",
+                    open ? "top-1.5 rotate-45" : "top-0",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "absolute left-0 h-px w-full bg-current transition-transform duration-500",
+                    open ? "top-1.5 -rotate-45" : "top-3",
+                  )}
+                />
+              </span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -155,33 +170,36 @@ export function SiteHeader() {
           <motion.div
             id="mobile-menu"
             data-lenis-prevent
-            className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col bg-paper md:hidden"
+            className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col overflow-y-auto bg-paper md:top-20 lg:hidden"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.7, ease: EASE }}
           >
-            <nav aria-label="Mobile" className="container-page flex flex-1 flex-col justify-between pt-8 pb-10">
-              <ul className="flex flex-col">
-                {[...nav, { label: "Contact", href: "/contact" }].map((item, i) => (
-                  <motion.li
-                    key={item.href}
-                    className="border-b border-line"
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease: EASE, delay: 0.15 + i * 0.05 }}
-                  >
-                    <Link
-                      href={item.href}
-                      aria-current={isActive(item.href) ? "page" : undefined}
-                      className="flex items-baseline justify-between py-4"
+            <nav aria-label="Mobile" className="container-page flex flex-1 flex-col justify-between gap-10 pt-8 pb-10">
+              {MODES.map((mode) => (
+                <ul key={mode} data-mode-only={mode} className="flex flex-col">
+                  {[...modeNav[mode].links, modeNav[mode].cta].map((item, i) => (
+                    <motion.li
+                      key={item.href}
+                      className="border-b border-line"
+                      initial={{ opacity: 0, y: 24 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.8, ease: EASE, delay: 0.15 + i * 0.05 }}
                     >
-                      <span className="display text-5xl">{item.label}</span>
-                      <span className="eyebrow text-ink-mute">0{i + 1}</span>
-                    </Link>
-                  </motion.li>
-                ))}
-              </ul>
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={isActive(item.href) ? "page" : undefined}
+                        className="flex items-baseline justify-between py-4"
+                      >
+                        <span className="display text-5xl">{item.label}</span>
+                        <span className="eyebrow text-ink-mute">0{i + 1}</span>
+                      </Link>
+                    </motion.li>
+                  ))}
+                </ul>
+              ))}
               <div className="flex items-center gap-3">
                 {socials.map((s) => (
                   <a

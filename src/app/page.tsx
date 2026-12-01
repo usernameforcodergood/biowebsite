@@ -6,14 +6,17 @@ import { BeyondSection } from "@/components/sections/beyond-section";
 import { CurrentlySection } from "@/components/sections/currently-section";
 import { DimensionsSection } from "@/components/sections/dimensions-section";
 import { IntroSection } from "@/components/sections/intro-section";
+import { ModeDoors } from "@/components/sections/mode-doors";
 import { WorkSection } from "@/components/sections/work-section";
+import { pageTransition } from "@/components/ui/page-shell";
 
 export default function HomePage() {
   return (
-    <ViewTransition enter={{ default: "page" }} exit={{ default: "page" }} default="none">
+    <ViewTransition enter={pageTransition.enter} exit={pageTransition.exit} default="none">
       <div className="pb-24 md:pb-36">
         <Hero />
         <CinematicFrame />
+        <ModeDoors />
         <WorkSection />
         <IntroSection />
         <DimensionsSection />

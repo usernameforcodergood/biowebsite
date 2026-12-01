@@ -11,7 +11,7 @@ export function SiteFooter() {
   const hasEmail = !isTodo(site.email);
 
   return (
-    <footer className="container-page pb-4 md:pb-6">
+    <footer data-print="hide" className="container-page pb-4 md:pb-6">
       <div className="relative isolate overflow-hidden rounded-[var(--radius-frame)] bg-night text-bone">
         <Image
           src={photos.fogForest.src}
@@ -55,7 +55,7 @@ export function SiteFooter() {
             </div>
             <nav aria-label="Footer">
               <ul className="flex flex-wrap gap-x-6 gap-y-2 font-serif text-lg">
-                {[...nav, { label: "Contact", href: "/contact" }].map((item) => (
+                {[{ label: "CV", href: "/cv" }, { label: "Developer", href: "/developer" }, ...nav, { label: "Contact", href: "/contact" }].map((item) => (
                   <li key={item.href}>
                     <Link href={item.href} className="text-bone/80 transition-colors hover:text-bone">
                       {item.label}
