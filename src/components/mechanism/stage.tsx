@@ -1,23 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { PART_LABELS } from "@/content/engineering";
-import { type PartId, type Pose, POSES } from "./parts";
+import type { PartId } from "./parts";
+import { listenToPointer } from "./pointer-input";
 import type { MechanismScene } from "./scene";
+import { direct, measurePage, type PageLayout } from "./scroll-animation-controller";
+import { mechanismStore, useMechanismState } from "./store";
 
-const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
-const ease = (t: number) => t * t * (3 - 2 * t);
+const prefersLessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function between(a: Pose, b: Pose, t: number): Pose {
-  const mix = (key: keyof Pose) => a[key] + (b[key] - a[key]) * t;
-  return { tilt: mix("tilt"), yaw: mix("yaw"), roll: mix("roll"), explode: mix("explode"), scale: mix("scale") };
-}
-
-/** Stills are kept when the visitor asked for less motion or less data. */
-function wantsStills() {
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  return matchMedia("(prefers-reduced-motion: reduce)").matches || connection?.saveData === true;
-}
+const savesData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
 /** Asks quietly, on a spare canvas: no WebGL, or only a slow software version, means stills. */
 function hasWebGL() {
@@ -36,13 +29,17 @@ function whenIdle() {
   });
 }
 
-interface Layout {
-  heroEnd: number;
-  hero: { x: number; y: number; size: number };
-  sectionTop: number;
-  sectionHeight: number;
-  section: { x: number; y: number; size: number };
-  parts: Array<{ id: PartId; element: HTMLElement; middle: number }>;
+/** Resolves when the visitor asks to explore the object. */
+function whenAsked(signal: AbortSignal) {
+  return new Promise<void>((resolve) => {
+    if (mechanismStore.get().exploring) return resolve();
+    const stop = mechanismStore.subscribe(() => {
+      if (!mechanismStore.get().exploring) return;
+      stop();
+      resolve();
+    });
+    signal.addEventListener("abort", stop);
+  });
 }
 
 /**
@@ -52,54 +49,31 @@ interface Layout {
  * image; the canvas draws the object in exactly the same place, then the
  * stills fade out. If WebGL is missing, the stills simply stay.
  *
- * Scrolling turns the crank. It never moves or holds the page.
+ * With reduced motion or data saving the stills stay too, and the live object
+ * is only fetched if the visitor asks to explore it.
  */
 export function MechanismStage() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const holderRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
+  const { ready } = useMechanismState();
 
   useEffect(() => {
-    const canvas = canvasRef.current!;
+    const holder = holderRef.current!;
     const label = labelRef.current!;
     const cleanup = new AbortController();
     const { signal } = cleanup;
+    const calm = prefersLessMotion();
     let scene: MechanismScene | null = null;
-    let layout: Layout | null = null;
-    let active: PartId | null = null;
-    let lastScroll = scrollY;
+    let layout: PageLayout | null = null;
+    let reading: PartId | null = null;
     let zone: "hero" | "section" | null = null;
+    let wasExploring = false;
+    let handUntil = 0;
     let queued = 0;
 
-    function measure() {
-      const hero = document.querySelector<HTMLElement>('[data-stage="hero"]');
-      const section = document.querySelector<HTMLElement>('[data-stage="apart"]');
-      const heroSection = hero?.closest("section");
-      const apartSection = section?.closest("section");
-      if (!hero || !section || !heroSection || !apartSection) return;
-      const pinned = (el: HTMLElement) => {
-        const { left, width } = el.getBoundingClientRect();
-        return { x: left, y: Number.parseFloat(getComputedStyle(el).top) || 0, size: width };
-      };
-      const top = apartSection.getBoundingClientRect().top + scrollY;
-      layout = {
-        heroEnd: heroSection.offsetHeight,
-        hero: pinned(hero),
-        sectionTop: top,
-        sectionHeight: apartSection.offsetHeight,
-        section: pinned(section),
-        parts: [...document.querySelectorAll<HTMLElement>("[data-part]")].map((element) => {
-          const rect = element.getBoundingClientRect();
-          return { id: element.dataset.part as PartId, element, middle: rect.top + scrollY + rect.height / 2 };
-        }),
-      };
-      scene?.resize(canvas.clientWidth, canvas.clientHeight);
-      update();
-    }
-
-    function setActive(next: PartId | null) {
-      if (next === active) return;
-      active = next;
+    function setReading(next: PartId | null) {
+      if (next === reading) return;
+      reading = next;
       for (const part of layout?.parts ?? []) part.element.toggleAttribute("data-active", part.id === next);
       scene?.highlight(next);
       label.textContent = next ? PART_LABELS[next] : "";
@@ -109,79 +83,60 @@ export function MechanismStage() {
     function update() {
       queued = 0;
       if (!layout) return;
-      const y = scrollY;
-      const vh = innerHeight;
-      const inHero = y < layout.heroEnd;
-      canvas.parentElement!.dataset.zone = inHero ? "hero" : "section";
-      const inSection = y + vh > layout.sectionTop && y < layout.sectionTop + layout.sectionHeight + vh;
-
-      // Which part is being read: the one nearest the middle of the screen.
-      let nearest: PartId | null = null;
-      if (inSection && layout.section.x > innerWidth * 0.3) {
-        let best = Number.POSITIVE_INFINITY;
-        for (const part of layout.parts) {
-          const distance = Math.abs(part.middle - (y + vh * 0.5));
-          if (distance < best && distance < vh * 0.42) {
-            best = distance;
-            nearest = part.id;
-          }
-        }
-      }
-      setActive(nearest);
+      const { exploring } = mechanismStore.get();
+      const next = direct(layout, exploring);
+      holder.dataset.zone = next.zone ?? "section";
+      setReading(next.reading);
 
       if (scene) {
-        const nextZone = inHero ? "hero" : inSection ? "section" : null;
-        const entering = nextZone !== zone;
-        zone = nextZone;
-        if (inHero) {
-          scene.setFrame(layout.hero);
-          scene.setPose(between(POSES.hero, POSES.heroEnd, ease(clamp(y / layout.heroEnd))), entering);
-        } else if (inSection) {
-          const enter = ease(clamp((y + vh - layout.sectionTop) / (vh * 0.95)));
-          const through = clamp((y + vh / 2 - layout.sectionTop) / layout.sectionHeight);
-          const pose = between({ ...POSES.apart, explode: 0.12, tilt: 0.75 }, POSES.apart, enter);
-          scene.setFrame(layout.section);
-          scene.setPose({ ...pose, yaw: pose.yaw + (through - 0.5) * 0.7 }, entering);
+        const entering = next.zone !== zone;
+        // Turned by hand on the first screen, it is as it should be again in the next section.
+        if (entering) scene.putBack(true);
+        zone = next.zone;
+        if (exploring !== wasExploring) {
+          // Opening and closing take their time, whatever the scroll does meanwhile.
+          handUntil = performance.now() + 3200;
+          scene.putBack();
+          wasExploring = exploring;
         }
-        scene.setVisible(nextZone !== null && !document.hidden);
-        const moved = y - lastScroll;
-        if (moved && Math.abs(moved) < vh) scene.turn(moved * 0.0045);
+        if (next.frame && next.pose) {
+          scene.setFrame(next.frame);
+          scene.setPose(next.pose, entering ? "snap" : performance.now() < handUntil ? "mechanism" : "scroll");
+        }
+        scene.setVisible(zone !== null && !document.hidden);
       }
-      lastScroll = y;
+      // Out of sight, it puts itself back together.
+      if (next.zone !== "hero" && exploring) mechanismStore.set({ exploring: false });
     }
 
     const schedule = () => {
       if (!queued) queued = requestAnimationFrame(update);
     };
 
+    function measure() {
+      layout = measurePage();
+      scene?.resize(holder.clientWidth, holder.clientHeight);
+      update();
+    }
+
     addEventListener("scroll", schedule, { passive: true, signal });
     document.addEventListener("visibilitychange", schedule, { signal });
+    signal.addEventListener("abort", mechanismStore.subscribe(schedule));
     const resizes = new ResizeObserver(measure);
     resizes.observe(document.body);
     addEventListener("resize", measure, { signal });
     measure();
-
-    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      addEventListener(
-        "pointermove",
-        (e) => scene?.lean((e.clientX / innerWidth - 0.5) * 0.22, (e.clientY / innerHeight - 0.5) * 0.14),
-        { passive: true, signal },
-      );
-    }
-
-    canvas.addEventListener(
-      "webglcontextlost",
-      () => {
-        scene?.setVisible(false);
-        setReady(false);
-      },
-      { signal },
-    );
+    listenToPointer(() => scene, signal);
 
     (async () => {
-      if (wantsStills() || !hasWebGL()) return;
+      if (!hasWebGL()) return;
       await whenIdle();
       if (signal.aborted) return;
+      mechanismStore.set({ available: true });
+      if (calm || savesData()) await whenAsked(signal);
+
+      // A fresh canvas every time: one that has been released can't be used again.
+      const canvas = document.createElement("canvas");
       try {
         const family = getComputedStyle(document.documentElement).getPropertyValue("--font-commissioner").trim();
         const [{ createMechanismScene }] = await Promise.all([
@@ -189,30 +144,38 @@ export function MechanismStage() {
           document.fonts.load(`600 40px ${family}`).catch(() => undefined),
         ]);
         if (signal.aborted) return;
+        holder.prepend(canvas);
         const compact = innerWidth < 768;
         const created = await createMechanismScene(canvas, {
           compact,
+          calm,
           fontFamily: family,
           maxPixelRatio: compact ? 2 : 1.75,
+          width: holder.clientWidth,
+          height: holder.clientHeight,
         });
         if (signal.aborted) return created.dispose();
         scene = created;
+        canvas.addEventListener("webglcontextlost", () => {
+          scene?.setVisible(false);
+          mechanismStore.set({ ready: false, available: false, exploring: false });
+        });
         let frames = 0;
         scene.onFrame(() => {
           // Swap only once the object has really been drawn.
-          if (++frames === 3) setReady(true);
-          if (!active || !scene) return;
+          if (++frames === (calm ? 1 : 3)) mechanismStore.set({ ready: true });
+          if (!reading || !scene) return;
           // All names line up in one column; the leader lines make up the difference.
-          const { x, y } = scene.locate(active);
-          const reach = x - scene.locate("dial").x + 36;
-          label.dataset.side = active === "crank" ? "top" : "left";
-          label.style.setProperty("--reach", `${Math.max(28, reach).toFixed(1)}px`);
+          const { x, y } = scene.locate(reading);
+          const reach = x - scene.locate("outer").x + 14;
+          label.style.setProperty("--reach", `${Math.max(14, reach).toFixed(1)}px`);
           label.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
         });
         measure();
-        scene.turn(2.4);
       } catch {
-        // No usable WebGL: the still images are already in place.
+        // No usable WebGL after all: the still images are already in place.
+        canvas.remove();
+        mechanismStore.set({ available: false, exploring: false });
       }
     })();
 
@@ -221,12 +184,18 @@ export function MechanismStage() {
       resizes.disconnect();
       cancelAnimationFrame(queued);
       scene?.dispose();
+      holder.querySelector("canvas")?.remove();
+      mechanismStore.set({ available: false, ready: false, exploring: false });
     };
   }, []);
 
   return (
-    <div className="mechanism pointer-events-none fixed inset-x-0 top-0 h-lvh print:hidden" data-live={ready || undefined} aria-hidden>
-      <canvas ref={canvasRef} className="size-full" />
+    <div
+      ref={holderRef}
+      className="mechanism pointer-events-none fixed inset-x-0 top-0 h-lvh print:hidden"
+      data-live={ready || undefined}
+      aria-hidden
+    >
       <div ref={labelRef} className="mechanism-label" />
     </div>
   );

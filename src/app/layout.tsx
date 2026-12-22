@@ -39,7 +39,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${commissioner.variable} antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${commissioner.variable} antialiased`}>
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       </head>

@@ -125,7 +125,7 @@ export function SelectedWork() {
     <section id="work" aria-labelledby="work-title" className="relative z-20 bg-graphite">
       <div className="container-page pt-24 pb-14 md:pt-36 md:pb-20">
         <h2 id="work-title" className="title-lg">
-          Selected work
+          Selected projects
         </h2>
         <p className="lede mt-4 max-w-[46ch]">
           Individual projects. Each case study covers the problem, the decisions and what went wrong.

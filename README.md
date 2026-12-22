@@ -1,8 +1,8 @@
 # Nikolaos Chantziaras
 
-Developer portfolio: case studies first, a short personal part, and a geared machine at the centre that is generated in code.
+Developer portfolio: case studies first, a short personal part, and a mechanical gyroscope at the centre that is generated in code.
 
-Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, Three.js. Hosted on Vercel; project requests are stored in Supabase.
+Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, Three.js with React Three Fiber. Hosted on Vercel; project requests are stored in Supabase.
 
 ## Develop
 
@@ -50,22 +50,33 @@ New projects appear in the "Also" list on the homepage. To give one a large bloc
 
 Leave a field out rather than guess: empty fields don't render.
 
-## The mechanism
+## The gyroscope
 
 `src/components/mechanism/`
 
 | File | What it does |
 | --- | --- |
-| `gears.ts` | Tooth profiles and motion. Plain maths, no rendering |
-| `build.ts` | Makes every part, material and texture in code |
-| `scene.ts` | Camera, lights, easing, rendering |
-| `stage.tsx` | Places it on the page and connects it to the scroll |
-| `parts.ts` | The six parts and the poses |
+| `parts.ts` | The six parts and the poses. No three.js, so the page can use it |
+| `motion.ts` | The gimbal and the exploded view as plain maths |
+| `gears.ts` | Tooth profiles for the small gears in the core |
+| `geometry.ts`, `materials.ts` | Make every shape, metal and texture in code |
+| `rings.tsx`, `central-core.tsx`, `mechanical-connectors.tsx`, `platform.tsx` | The parts, as React Three Fiber components |
+| `lighting-rig.tsx` | Lights, shadow, and the studio the metal reflects |
+| `mechanical-gyroscope.tsx` | Puts the parts together |
+| `interaction-controller.ts` | Eases scroll, pointer, drag and exploring into movement |
+| `scene.tsx` | Renderer, camera, quality. Everything above loads with this file |
+| `render-loop.ts` | Decides when to draw a frame, and eases off on slow devices |
+| `scroll-animation-controller.ts` | Reads the page and says how the object should be held |
+| `pointer-input.ts`, `store.ts`, `explore-mechanism-control.tsx`, `mechanism-surface.tsx` | The controls on the page |
+| `stage.tsx` | Decides whether and when to load the scene, and connects it to the page |
 
-- The page is served with still images. Three.js loads after the page is idle, builds the object in small steps, and the canvas fades in exactly over the still.
-- The stills stay when the visitor prefers reduced motion, saves data, or has no (or only software) WebGL.
-- Rendering stops when nothing moves or the object is off screen, and the resolution drops if the device can't keep up.
-- The object is framed by the squares marked `data-stage`. To move or resize it, change `.stage-hero` / `.stage-apart` in `globals.css`.
+- The page is served with still images. The 3D code loads after the page is idle, builds the object in small steps, and the canvas fades in exactly over the still.
+- Without WebGL (or with only a slow software version) the stills stay and the explore button doesn't appear.
+- With reduced motion or data saving the stills stay too, and the 3D code is fetched only when the visitor presses "Explore mechanism". With reduced motion nothing then moves unless they move it.
+- Rendering stops when the object is off screen. At rest it draws 30 frames a second, and 60 only while something is under way. A device that can't keep up gets a lower resolution, then fewer shadow updates, then 30 frames at most. Phones get simpler shapes and metals and no shadows.
+- On the first screen the object can be taken by hand. It keeps to its bearings: sideways it turns on its cable, up and down the middle ring tips in the outer one. How heavy it feels is set by `HEAVY` in `interaction-controller.ts`.
+- Positions are never accumulated: they follow from the clock and the explode amount, so closing the object puts every part back exactly.
+- The object is framed by the squares marked `data-stage`. To move or resize it, change `.stage-hero` / `.stage-apart` in `globals.css`, or the poses in `parts.ts`.
 
 After changing the object, its lights or a pose, photograph it again (needs Chrome and a running dev server):
 

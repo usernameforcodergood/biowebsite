@@ -2,25 +2,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { engineering } from "@/content/engineering";
 import { getProject } from "@/content/projects";
+import still from "../../../public/images/gyroscope/apart.webp";
 
 /**
- * What I work with, area by area, beside the machine taken apart. The section
+ * What I work with, area by area, beside the gyroscope taken apart. The section
  * has no background on the side where the live object shows through; on small
  * screens the object gets a screen of its own, above the text.
  */
 export function Engineering() {
   return (
-    <section id="engineering" aria-labelledby="engineering-title" className="relative z-10">
+    <section id="engineering" aria-labelledby="engineering-title" className="relative z-10 overflow-x-clip">
       <div className="lg:container-page lg:grid lg:grid-cols-12 lg:gap-x-10">
         <div className="h-[100svh] lg:order-last lg:col-span-7 lg:h-auto">
           <div data-stage="apart" className="stage-apart">
             <Image
-              src="/images/mechanism/apart.webp"
-              alt="The same machine taken apart along its axis: dial, gear train, memory discs, base plate and crank"
-              width={2000}
-              height={2000}
-              sizes="(min-width: 64rem) 54vw, 96vw"
-              className="mechanism-still size-full"
+              src={still}
+              alt="The same gyroscope taken apart along its axis, from the top: outer ring, inner ring, glass core, cradle and middle ring"
+              sizes="(min-width: 64rem) 74vw, 134vw"
+              className="mechanism-still"
             />
           </div>
         </div>
@@ -30,7 +29,7 @@ export function Engineering() {
             How it fits together
           </h2>
           <p className="lede mt-4 max-w-[38ch]">
-            The machine has six parts, one for each area I work in. Everything listed here was used in a project above or
+            The gyroscope has six parts, one for each area I work in. Everything listed here was used in a project above or
             is on my CV.
           </p>
 

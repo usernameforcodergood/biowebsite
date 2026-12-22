@@ -5,6 +5,9 @@ export const site = {
   name: "Nikolaos Chantziaras",
   firstName: "Nikolaos",
   lastName: "Chantziaras",
+  /** The two lines beside the name on the first screen. */
+  role: "Software Developer / Applied Informatics",
+  motto: "Building software. Understanding systems. Solving problems.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://nikolaoschantziaras.com",
   title: "Nikolaos Chantziaras, software developer",
   description:

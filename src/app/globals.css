@@ -144,11 +144,12 @@
     animation-range: 0 6rem;
   }
 
-  /* On the homepage the big name is on screen first. */
-  body:has(.hero-name) .site-header-name:not(:focus-visible) {
+  /* On the homepage the big name is on screen first. Next.js keeps the homepage
+     in the document, hidden, after moving to another page: that doesn't count. */
+  body:has(.hero-name):not(:has([style*="display: none"] .hero-name)) .site-header-name:not(:focus-visible) {
     animation: appear linear both;
     animation-timeline: scroll();
-    animation-range: 86svh 100svh;
+    animation-range: 40svh 54svh;
   }
 }
 
@@ -186,28 +187,37 @@
   top: var(--stage-top);
   width: var(--stage-size);
   aspect-ratio: 1;
-  margin-inline: auto;
+  /* Centred, also where it is wider than the screen. */
+  margin-inline: calc(50% - var(--stage-size) / 2);
 }
 
 .stage-hero {
-  --stage-size: min(100vw, 56svh, 100svh - 21.5rem);
-  --stage-top: min(4.5rem, 7svh);
+  --stage-size: min(100vw, 54svh, 100svh - 26rem);
+  --stage-top: min(4.25rem, 7svh);
 }
 
 .stage-apart {
-  --stage-size: min(98vw, 78svh);
+  --stage-size: min(124vw, 80svh);
   --stage-top: calc(50svh - var(--stage-size) / 2);
 }
 
 @media (width >= 64rem) {
   .stage-hero {
-    --stage-size: min(55vw, 82svh, 100svh - 10rem);
+    --stage-size: min(57vw, 83svh, 100svh - 10rem);
     --stage-top: 2svh;
   }
 
   .stage-apart {
     --stage-size: min(54vw, 92svh);
     --stage-top: calc(52svh - var(--stage-size) / 2);
+  }
+}
+
+/* Here the menu reaches the middle of the screen, so the object hangs below it. */
+@media (64rem <= width < 80rem) {
+  .stage-hero {
+    --stage-size: min(56vw, 100svh - 18rem);
+    --stage-top: 4.5rem;
   }
 }
 
@@ -230,7 +240,14 @@
   }
 }
 
+/* Larger than its square by BLEED (parts.ts), so nothing is cut off. */
 .mechanism-still {
+  position: absolute;
+  inset: -18%;
+  width: 136%;
+  max-width: none;
+  height: 136%;
+  pointer-events: none;
   transition: opacity 400ms ease 700ms;
 }
 
@@ -262,22 +279,98 @@ body:has(.mechanism[data-live]) .mechanism-still {
   background: currentColor;
 }
 
-/* The crank sits on the far side, so its label stands above it. */
-.mechanism-label[data-side="top"] {
-  padding: 0 0 1.25rem;
-  transform: translate(-50%, -100%);
-}
-
-.mechanism-label[data-side="top"]::after {
-  top: auto;
-  right: 50%;
-  bottom: 0;
-  width: 1px;
-  height: 1rem;
-}
-
 .mechanism[data-live] .mechanism-label[data-shown] {
   opacity: 1;
+}
+
+/* Where the object can be taken by hand. A finger moving up or down still scrolls. */
+.mechanism-surface {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.mechanism-surface[data-over],
+.mechanism-surface[data-exploring] {
+  cursor: grab;
+}
+
+.mechanism-surface[data-dragging],
+.mechanism-surface[data-dragging][data-over] {
+  cursor: grabbing;
+}
+
+.explore-control {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.explore-control[data-available] {
+  opacity: 1;
+}
+
+.explore-control button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-bone-soft);
+  transition: color 200ms;
+}
+
+.explore-control button:hover {
+  color: var(--color-verdigris);
+}
+
+.explore-hint {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  min-height: 1.25rem;
+  color: var(--color-bone-mute);
+}
+
+/* The object in three strokes: together, or apart along its axis. */
+.explore-mark {
+  position: relative;
+  width: 1.5rem;
+  height: 0.875rem;
+}
+
+.explore-mark::before,
+.explore-mark::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0.4375rem;
+  height: 100%;
+  margin-left: -0.21875rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transition: translate 500ms var(--ease-in-out-soft);
+}
+
+.explore-mark::before {
+  translate: -0.125rem;
+}
+
+.explore-mark::after {
+  translate: 0.125rem;
+}
+
+.explore-mark[data-open]::before,
+button:hover > .explore-mark:not([data-open])::before {
+  translate: -0.5rem;
+}
+
+.explore-mark[data-open]::after,
+button:hover > .explore-mark:not([data-open])::after {
+  translate: 0.5rem;
 }
 
 /* The area being read, matched with the part that is lit. */
@@ -308,13 +401,13 @@ body:has(.mechanism[data-live]) .mechanism-still {
   }
 }
 
-/* On small screens the text would scroll across the object: it leaves first. */
-@media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+/* The text would scroll across the object: it leaves first. */
+@media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    .hero-text:not(:focus-within) {
+    .hero-text:not(:has(:focus-visible)) {
       animation: leave linear both;
       animation-timeline: scroll();
-      animation-range: 6svh 26svh;
+      animation-range: 8svh 28svh;
     }
   }
 }

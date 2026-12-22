@@ -256,56 +256,56 @@ export const projects: Project[] = [
   {
     slug: "this-site",
     title: "This portfolio",
-    purpose: "This website, with a geared machine at its centre that is generated entirely in code.",
+    purpose: "This website, with a mechanical gyroscope at its centre that is generated entirely in code.",
     status: "Ongoing",
     statusNote: "Rebuilt in December 2026. The source is public.",
     year: "2026",
     role: "Solo: direction, design, development",
-    stack: ["Next.js 16", "React 19", "TypeScript", "Three.js", "Tailwind CSS", "Supabase"],
+    stack: ["Next.js 16", "React 19", "TypeScript", "Three.js", "React Three Fiber", "Tailwind CSS", "Supabase"],
     highlight: {
-      title: "The gears really mesh",
-      text: "Their teeth are cut from the involute curve that real gears use. Scrolling turns the crank, and 9.1 turns of it move the pointer once round.",
+      title: "The gimbal really works",
+      text: "Each ring hangs on bearings in the one around it and can only turn about that line. Taken apart and closed again, every part is back exactly where it was.",
     },
     picture: {
-      src: "/images/mechanism/apart.webp",
-      alt: "The mechanism taken apart along its axis: engraved dial, gear train, memory discs, base plate and a small crank",
-      width: 2000,
-      height: 2000,
+      src: "/images/gyroscope/study.webp",
+      alt: "The gyroscope taken apart along its axis: two steel rings and a cradle on either side of an opened glass sphere with a lit core",
+      width: 2400,
+      height: 1350,
     },
     links: { source: "https://github.com/usernameforcodergood/biowebsite" },
     caseStudy: {
       problem: [
         "A portfolio should show how someone works, not only claim it. I wanted one object on the page that could be taken apart and still make sense.",
-        "The starting point was the Antikythera mechanism, the geared calculator built in ancient Greece and recovered from a shipwreck in 1901. Mine is a free interpretation, with six parts for the six areas I work in.",
+        "It is a gyroscope in its gimbal, the instrument that lets a ship or an aircraft know which way is up. Mine is a free interpretation, with six parts for the six areas I work in.",
       ],
       contribution: [
         "I set the direction, the structure and the content, and developed it with Claude Code as an AI pair.",
         "The contact form, its database and its email notifications are part of the same project.",
       ],
       architecture: {
-        title: "How the machine arrives on your screen",
+        title: "How the object arrives on your screen",
         intro: "The page has to be readable at once, on any device, whether or not the 3D version ever loads.",
         lanes: ["Server", "Browser", "Graphics card"],
         steps: [
-          { lane: 0, title: "The page is already built", detail: "Plain HTML, with a photograph of the machine in place." },
+          { lane: 0, title: "The page is already built", detail: "Plain HTML, with a photograph of the object in place." },
           { lane: 1, title: "The 3D code loads last", detail: "Only after everything else, and only if it’s wanted." },
           { lane: 1, title: "The parts are made", detail: "In short steps, to keep the page responsive." },
           { lane: 2, title: "The live object fades in", detail: "In exactly the same position as the photograph." },
-          { lane: 1, title: "It comes to rest", detail: "When nothing moves, drawing stops and the battery is left alone." },
+          { lane: 1, title: "It stops when unseen", detail: "Off screen or in a hidden tab, drawing stops and the battery is left alone." },
         ],
       },
       decisions: [
         {
           title: "No model file",
-          text: "Every part is generated when the page loads: the teeth, the engraving, the tool marks on the metal. The holes in the memory discs spell my first name in ASCII.",
+          text: "Every part is generated when the page loads: the rings and their bearings, the engraved scale, the brush marks on the metal, the small gears inside the core.",
         },
         {
           title: "The photograph and the object line up",
-          text: "Both are framed by the same square on the page, so one can replace the other without a jump. Visitors who ask for less motion, save data or have no WebGL keep the photograph.",
+          text: "Both are framed by the same square on the page, so one can replace the other without a jump. Visitors without WebGL keep the photograph. So do those who ask for less motion or save data, unless they choose to explore the object.",
         },
         {
           title: "Scrolling is left alone",
-          text: "The machine reacts to the page, never the other way round. There is no scroll-jacking, no loading screen, and the text never waits for an animation.",
+          text: "The object reacts to the page, never the other way round. There is no scroll-jacking, no loading screen, and the text never waits for an animation.",
         },
         {
           title: "Save first, then send",
@@ -314,16 +314,16 @@ export const projects: Project[] = [
       ],
       difficulties: [
         {
-          title: "Keeping the teeth engaged",
-          problem: "Turning each gear by its own ratio looks right for a moment, then rounding and starting angles leave teeth passing through each other.",
+          title: "Taking a gimbal apart",
+          problem: "The rings sit inside each other at different angles. Pulled straight apart, they would pass through one another.",
           solution:
-            "Nothing turns independently. Every angle is solved from the crank’s, with the condition that a tooth on one gear faces a gap on the next.",
+            "The bearings back out first and the rings turn into line. Each then travels only along its own axis, so whatever is inside passes through its opening.",
         },
         {
-          title: "Metal that looks turned",
-          problem: "A flat grey disc reads as plastic, however carefully it is lit.",
+          title: "Metal that looks like metal",
+          problem: "Polished steel shows nothing but its surroundings. In an empty scene it is either black or plastic.",
           solution:
-            "Turned metal spreads light outwards from its centre. A small direction map makes each disc do the same, so the highlight sweeps round as it moves.",
+            "The scene has a small studio of its own: a dark room with a few narrow lights, never seen directly, only reflected. The warm light comes from the lamp inside the core.",
         },
       ],
       state: "In use, and changing as I learn. New projects are added as data, without touching a component.",

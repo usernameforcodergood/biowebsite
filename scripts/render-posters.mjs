@@ -1,5 +1,5 @@
 /**
- * Photographs the mechanism for the still images: the first thing visitors
+ * Photographs the gyroscope for the still images: the first thing visitors
  * see, and all they see without WebGL or with reduced motion. Run it again
  * whenever the object, its lights or its poses change:
  *
@@ -16,7 +16,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import sharp from "sharp";
 
 const base = process.argv[2] ?? "http://localhost:3000";
-const out = "public/images/mechanism";
+const out = "public/images/gyroscope";
 const chrome = [
   process.env.CHROME_PATH,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -62,11 +62,11 @@ try {
       socket.send(JSON.stringify({ id, method, params }));
     });
 
-  await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1000, deviceScaleFactor: 2, mobile: false });
   await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
   mkdirSync(out, { recursive: true });
 
-  for (const pose of ["hero", "apart"]) {
+  for (const [pose, width, height] of [["hero", 1000, 1000], ["apart", 1000, 1000], ["study", 1200, 675]]) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile: false });
     await send("Page.navigate", { url: `${base}/capture/${pose}` });
     await until(
       async () => (await send("Runtime.evaluate", { expression: "document.title" })).result?.value === "ready",
