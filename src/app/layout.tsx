@@ -1,23 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { SmoothScroll } from "@/components/animations/smooth-scroll";
-import { IntroLoader } from "@/components/hero/intro-loader";
-import { SiteFooter } from "@/components/navigation/site-footer";
-import { ModeSync } from "@/components/navigation/mode-switch";
-import { modeScript } from "@/lib/mode";
-import { SiteHeader } from "@/components/navigation/site-header";
-import { AltitudeMeter } from "@/components/ui/altitude-meter";
-import { ConsoleNote } from "@/components/ui/console-note";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 import { site, socials } from "@/content/site";
-import { fontVariables } from "@/lib/fonts";
+import { commissioner } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.title, template: `%s — ${site.name}` },
+  title: { default: site.title, template: `%s | ${site.name}` },
   description: site.description,
   applicationName: site.name,
-  authors: [{ name: site.name }],
-  alternates: { canonical: "/" },
+  authors: [{ name: site.name, url: site.url }],
   openGraph: {
     type: "website",
     siteName: site.name,
@@ -29,17 +22,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3f0e8",
-  colorScheme: "light",
+  themeColor: "#111213",
+  colorScheme: "dark",
 };
-
-/**
- * Runs before first paint: decides whether the intro plays. It plays only
- * when the visit starts on the home page, once per session (the flag is set
- * immediately, so a reload mid-intro skips it), and never for reduced motion.
- * A timeout releases the page even if the app bundle fails to load.
- */
-const introScript = `(function(){var d=document.documentElement;try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('nc-intro');var home=location.pathname==='/';var play=home&&!r&&!s;d.dataset.intro=play?'playing':'skip';if(play)sessionStorage.setItem('nc-intro','1')}catch(e){d.dataset.intro='skip'}setTimeout(function(){if(d.dataset.intro==='playing'){d.dataset.intro='done';d.dataset.introComplete='1';window.dispatchEvent(new Event('nc:intro-done'));window.dispatchEvent(new Event('nc:intro-complete'))}},9000)})();`;
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -47,32 +32,29 @@ const personJsonLd = {
   name: site.name,
   url: site.url,
   description: site.description,
-  sameAs: socials.filter((s) => s.icon !== "mail").map((s) => s.href),
+  address: { "@type": "PostalAddress", addressLocality: "Thessaloniki", addressCountry: "GR" },
+  affiliation: { "@type": "CollegeOrUniversity", name: "University of Macedonia" },
+  sameAs: socials.map((s) => s.href),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fontVariables} antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${commissioner.variable} antialiased`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: introScript }} />
-        <script dangerouslySetInnerHTML={{ __html: modeScript }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <SmoothScroll>
-          <IntroLoader />
-          <ModeSync />
-          <SiteHeader />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
-          <AltitudeMeter />
-          <ConsoleNote />
-        </SmoothScroll>
+        <a
+          href="#main"
+          className="fixed top-3 left-3 z-50 -translate-y-24 bg-bone px-4 py-2 text-graphite focus-visible:translate-y-0 print:hidden"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">
+          {children}
+        </main>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -3,92 +3,76 @@
 /* ───────────────────────────── Design tokens ───────────────────────────── */
 
 @theme {
-  /* Paper (light, default surface) */
-  --color-paper: #f3f0e8;
-  --color-paper-deep: #e9e5da;
-  --color-ink: #151613;
-  --color-ink-soft: #4f524a;
-  --color-ink-mute: #6b6d64; /* ≥ 4.5:1 on paper for small labels */
-  --color-line: #d8d3c6;
+  --color-*: initial;
 
-  /* Night (cinematic sections) */
-  --color-night: #0f110f;
-  --color-night-soft: #1a1d1a;
-  --color-bone: #ece8df;
-  --color-bone-mute: #a5a69c;
-  --color-night-line: #2c302b;
+  /* Graphite, from the page up to raised surfaces */
+  --color-graphite: #111213;
+  --color-smoke: #181a1b;
+  --color-plate: #212325;
+  --color-line: #33363a;
+  --color-line-strong: #6f7377;
 
-  /* Accents — use sparingly */
-  --color-olive: #687048;
-  --color-olive-tint: #dfe3cb;
-  --color-forest: #26332a;
-  --color-slate: #4c565c;
-  --color-mist: #8d9aa0;
+  /* Warm off-white text; both greys are ≥ 4.5:1 on every surface above */
+  --color-bone: #ece7dc;
+  --color-bone-soft: #c3beb3;
+  --color-bone-mute: #a09c93;
 
-  --font-serif: var(--font-instrument-serif), "Times New Roman", serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* The one accent: verdigris, the green of old bronze */
+  --color-verdigris: #8fbfaa;
+  --color-verdigris-deep: #24352f;
+  --color-alert: #eda48b;
 
-  --radius-frame: 1.25rem;
+  --font-sans: var(--font-commissioner), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --breakpoint-xs: 26rem;
 
-  --animate-marquee: marquee var(--marquee-duration, 60s) linear infinite;
-  /* CSS-only, so headlines appear even before JavaScript has loaded. */
-  --animate-rise: rise 1.1s var(--ease-out-expo) both;
-  --animate-fade: fade 1.2s var(--ease-out-expo) both;
-
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
-  @keyframes rise {
-    from {
-      transform: translateY(105%);
-    }
-  }
-
-  @keyframes fade {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-  }
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* ───────────────────────────── Base ───────────────────────────── */
 
 @layer base {
   html {
-    /* Keep the layout still when the intro unlocks scrolling. */
-    scrollbar-gutter: stable;
+    background: var(--color-graphite);
+    color-scheme: dark;
+    scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
-    text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
-    background: var(--color-paper);
-    color: var(--color-ink);
+    color: var(--color-bone);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   ::selection {
-    background: var(--color-olive);
-    color: var(--color-paper);
+    background: var(--color-verdigris);
+    color: var(--color-graphite);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-olive);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-verdigris);
+    outline-offset: 4px;
     border-radius: 2px;
   }
 
-  img,
-  video {
+  img {
     max-width: 100%;
     height: auto;
   }
@@ -98,164 +82,477 @@
 
 @utility container-page {
   width: 100%;
-  max-width: 88rem;
+  max-width: 100rem;
   margin-inline: auto;
-  padding-inline: clamp(1rem, 4vw, 3rem);
+  padding-inline: clamp(1.25rem, 4.5vw, 4.5rem);
 }
 
-@utility eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+/* The flared, engraved cut of Commissioner. */
+@utility flared {
+  font-variation-settings: "FLAR" 100, "VOLM" 100;
+}
+
+@utility title-xl {
+  font-variation-settings: "FLAR" 100, "VOLM" 100;
+  font-size: clamp(2.5rem, 5.6vw, 5.5rem);
+  font-weight: 330;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+@utility title-lg {
+  font-variation-settings: "FLAR" 100, "VOLM" 100;
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  font-weight: 340;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+@utility title-md {
+  font-variation-settings: "FLAR" 100, "VOLM" 100;
+  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+@utility lede {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.5;
+  color: var(--color-bone-soft);
+}
+
+/* A link in running text or on its own: always visibly a link. */
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color 200ms, color 200ms;
+  &:hover {
+    text-decoration-color: var(--color-verdigris);
+    color: var(--color-verdigris);
+  }
+}
+
+/* ───────────────────────────── Header ───────────────────────────── */
+
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-solid linear both;
+    animation-timeline: scroll();
+    animation-range: 0 6rem;
+  }
+
+  /* On the homepage the big name is on screen first. */
+  body:has(.hero-name) .site-header-name:not(:focus-visible) {
+    animation: appear linear both;
+    animation-timeline: scroll();
+    animation-range: 86svh 100svh;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .site-header {
+    background: linear-gradient(var(--color-graphite), rgb(17 18 19 / 0));
+  }
+}
+
+@keyframes header-solid {
+  from {
+    background-color: rgb(17 18 19 / 0);
+    box-shadow: 0 1px 0 rgb(51 54 58 / 0);
+  }
+  to {
+    background-color: rgb(17 18 19 / 1);
+    box-shadow: 0 1px 0 rgb(51 54 58 / 1);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ───────────────────────────── The mechanism ───────────────────────────── */
+
+/* The squares the object is framed in. The canvas reads their position, so
+   changing a size here moves both the still image and the live object. */
+.stage-hero,
+.stage-apart {
+  position: sticky;
+  top: var(--stage-top);
+  width: var(--stage-size);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.stage-hero {
+  --stage-size: min(100vw, 56svh, 100svh - 21.5rem);
+  --stage-top: min(4.5rem, 7svh);
+}
+
+.stage-apart {
+  --stage-size: min(98vw, 78svh);
+  --stage-top: calc(50svh - var(--stage-size) / 2);
+}
+
+@media (width >= 64rem) {
+  .stage-hero {
+    --stage-size: min(55vw, 82svh, 100svh - 10rem);
+    --stage-top: 2svh;
+  }
+
+  .stage-apart {
+    --stage-size: min(54vw, 92svh);
+    --stage-top: calc(52svh - var(--stage-size) / 2);
+  }
+}
+
+.mechanism {
+  background: radial-gradient(50vmax 42vmax at var(--glow-x, 50%) 42%, #25282a, transparent 72%);
+}
+
+.mechanism canvas {
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.mechanism[data-live] canvas {
+  opacity: 1;
+}
+
+@media (width >= 64rem) {
+  .mechanism[data-zone="section"] {
+    --glow-x: 70%;
+  }
+}
+
+.mechanism-still {
+  transition: opacity 400ms ease 700ms;
+}
+
+/* Once the live object is up, the stills step aside. */
+body:has(.mechanism[data-live]) .mechanism-still {
+  opacity: 0;
+}
+
+.mechanism-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding-right: calc(var(--reach, 5rem) + 0.75rem);
+  transform: translate(-100%, -50%);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  color: var(--color-verdigris);
+  opacity: 0;
+  transition: opacity 250ms;
+}
+
+.mechanism-label::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: var(--reach, 5rem);
+  height: 1px;
+  background: currentColor;
+}
+
+/* The crank sits on the far side, so its label stands above it. */
+.mechanism-label[data-side="top"] {
+  padding: 0 0 1.25rem;
+  transform: translate(-50%, -100%);
+}
+
+.mechanism-label[data-side="top"]::after {
+  top: auto;
+  right: 50%;
+  bottom: 0;
+  width: 1px;
+  height: 1rem;
+}
+
+.mechanism[data-live] .mechanism-label[data-shown] {
+  opacity: 1;
+}
+
+/* The area being read, matched with the part that is lit. */
+.part h3 {
+  transition: color 300ms;
+}
+
+.part[data-active] h3 {
+  color: var(--color-verdigris);
+}
+
+/* ───────────────────────────── Homepage ───────────────────────────── */
+
+.hero-name {
+  font-variation-settings: "FLAR" 100, "VOLM" 100;
+  font-size: min(12.7vw, 4.5rem);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
-@utility display {
-  font-family: var(--font-serif);
-  font-weight: 400;
+@media (width >= 64rem) {
+  .hero-name {
+    font-size: min(7.55vw, 7.6rem);
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+}
+
+/* On small screens the text would scroll across the object: it leaves first. */
+@media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .hero-text:not(:focus-within) {
+      animation: leave linear both;
+      animation-timeline: scroll();
+      animation-range: 6svh 26svh;
+    }
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+.contact-email {
+  font-variation-settings: "FLAR" 100, "VOLM" 100;
+  font-size: clamp(1.25rem, 5.1vw, 4.5rem);
+  font-weight: 320;
   letter-spacing: -0.02em;
-  line-height: 1.02;
+  overflow-wrap: anywhere;
 }
 
-@utility text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px currentColor;
+.project-image {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: scale 900ms var(--ease-out-soft), filter 500ms;
 }
 
-/* ───────────────────────────── Intro loader ───────────────────────────── */
+.project-frame .project-image {
+  filter: brightness(0.86);
+}
 
-/* Visitors who already saw the intro this session, deep links and reduced
-   motion never see it (flag set by an inline script before paint). While
-   "done", the loader is still gliding into place and removes itself. */
-html[data-intro="skip"] [data-intro-loader],
-html[data-intro-complete] [data-intro-loader] {
+.project-frame:hover .project-image,
+article:has(a:focus-visible) .project-frame .project-image {
+  scale: 1.02;
+  filter: none;
+}
+
+/* Monothessaloniki: the board on a table, seen from your chair. */
+.board-table {
+  perspective: 110rem;
+}
+
+.board {
+  transform: translateX(3%) rotateX(48deg) rotateZ(-17deg) scale(0.96);
+  box-shadow: -1px 2px 0 #cfd8d2, -2px 4px 0 #aeb9b2, -3px 6px 0 #8f9a93, -2.5rem 4rem 4rem rgb(0 0 0 / 0.5);
+  transition: transform 1000ms var(--ease-out-soft);
+}
+
+.board-table:hover .board,
+article:has(a:focus-visible) .board {
+  transform: rotateX(20deg) rotateZ(-5deg) scale(1);
+}
+
+/* ───────────────────────────── Case studies ───────────────────────────── */
+
+.case-title {
+  font-variation-settings: "FLAR" 100, "VOLM" 100;
+  font-size: clamp(2.6rem, 9.4vw, 10rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.diagram-lanes {
   display: none;
 }
 
-html[data-intro="playing"] body {
-  overflow: hidden;
+.diagram-steps {
+  display: grid;
+  gap: 0.75rem;
 }
 
-/* Hold the hero's entrance until the loader hands over. */
-html[data-intro="playing"] :is(.animate-rise, .animate-fade) {
-  animation-play-state: paused;
+.diagram-step {
+  border-radius: 4px;
+  background: var(--color-plate);
+  padding: 1.1rem 1.25rem 1.25rem;
 }
 
-/* Safety net: if JavaScript never runs, the loader removes itself. */
-[data-intro-loader] {
-  animation: intro-failsafe 0s linear 9s forwards;
+.diagram-link {
+  display: none;
 }
 
-@keyframes intro-failsafe {
-  to {
-    visibility: hidden;
-    pointer-events: none;
+@media (width >= 64rem) {
+  .diagram {
+    position: relative;
+  }
+
+  .diagram-lanes,
+  .diagram-steps {
+    display: grid;
+    grid-template-columns: repeat(var(--lanes), minmax(0, 1fr));
+  }
+
+  .diagram-lanes {
+    position: absolute;
+    inset: 0;
+  }
+
+  .diagram-lanes p {
+    border-left: 1px solid var(--color-line);
+    padding-left: 1.25rem;
+    color: var(--color-verdigris);
+  }
+
+  .diagram-steps {
+    position: relative;
+    gap: 0;
+    padding-top: 3.5rem;
+  }
+
+  .diagram-steps li {
+    display: contents;
+  }
+
+  .diagram-step {
+    grid-area: var(--row) / var(--lane);
+    margin-inline: 1.25rem;
+  }
+
+  /* A line from the middle of one step to the middle of the next, turning
+     half-way down when the next one is in another lane. */
+  .diagram-link {
+    position: relative;
+    display: block;
+    height: 2.75rem;
+    grid-row: var(--row);
+    grid-column: var(--from) / span var(--span);
+    margin-inline: calc(50% / var(--span));
+    color: var(--color-line-strong);
+    border-left: 1px solid;
+  }
+
+  .diagram-link-right,
+  .diagram-link-left {
+    border-left: 0;
+  }
+
+  .diagram-link-right::before,
+  .diagram-link-left::before,
+  .diagram-link-right::after,
+  .diagram-link-left::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 50%;
+  }
+
+  .diagram-link-right::before,
+  .diagram-link-left::before {
+    top: 0;
+    border-bottom: 1px solid;
+  }
+
+  .diagram-link-right::after,
+  .diagram-link-left::after {
+    bottom: 0;
+  }
+
+  .diagram-link-right::before,
+  .diagram-link-left::after {
+    border-left: 1px solid;
+  }
+
+  .diagram-link-right::after,
+  .diagram-link-left::before {
+    border-right: 1px solid;
+  }
+}
+
+/* ───────────────────────────── Mobile menu ───────────────────────────── */
+
+.site-menu {
+  opacity: 0;
+  transition: opacity 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+
+.site-menu:popover-open {
+  opacity: 1;
+}
+
+@starting-style {
+  .site-menu:popover-open {
+    opacity: 0;
+  }
+}
+
+/* ───────────────────────────── Motion ───────────────────────────── */
+
+/* Reveals run on the scroll position itself, without JavaScript. Browsers
+   without scroll-driven animations simply show the content. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0.001;
+    translate: 0 2.5rem;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
   }
 }
 
 /* ───────────────────────────── Page transitions ───────────────────────────── */
 
 ::view-transition-old(.page) {
-  animation: 220ms var(--ease-in-out-quart) both page-out;
+  animation: 180ms var(--ease-in-out-soft) both page-out;
 }
 
 ::view-transition-new(.page) {
-  animation: 520ms var(--ease-out-expo) 120ms both page-in;
+  animation: 480ms var(--ease-out-soft) 120ms both page-in;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 620ms;
+  animation-timing-function: var(--ease-in-out-soft);
 }
 
 @keyframes page-out {
   to {
     opacity: 0;
-    transform: translateY(-12px);
   }
 }
 
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    translate: 0 1rem;
   }
-}
-
-/* ───────────────────────────── Modes (CV / Developer) ───────────────────────────── */
-
-/* Both navigation variants are rendered; <html data-mode>, set before first
-   paint, decides which one shows. Without a mode, Developer is the default. */
-html:not([data-mode="cv"]) [data-mode-only="cv"],
-html[data-mode="cv"] [data-mode-only="developer"] {
-  display: none !important;
-}
-
-/* Switching modes: the new side wipes in from the direction of its half of
-   the switch (CV from the left, Developer from the right) over the old one. */
-::view-transition-old(.mode-exit) {
-  animation: 700ms var(--ease-in-out-quart) both mode-recede;
-}
-
-::view-transition-new(.mode-enter-cv) {
-  animation: 950ms var(--ease-in-out-quart) both wipe-from-left;
-}
-
-::view-transition-new(.mode-enter-developer) {
-  animation: 950ms var(--ease-in-out-quart) both wipe-from-right;
-}
-
-@keyframes mode-recede {
-  to {
-    opacity: 0.35;
-    transform: scale(0.97);
-  }
-}
-
-@keyframes wipe-from-left {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes wipe-from-right {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-/* ───────────────────────────── Print (CV → Save as PDF) ───────────────────────────── */
-
-@media print {
-  [data-print="hide"],
-  [data-intro-loader] {
-    display: none !important;
-  }
-
-  html,
-  body {
-    background: #fff !important;
-  }
-
-  @page {
-    margin: 14mm 14mm 16mm;
-  }
-}
-
-/* ───────────────────────────── Lenis ───────────────────────────── */
-
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
-}
-
-.lenis [data-lenis-prevent] {
-  overscroll-behavior: contain;
 }
 
 /* ───────────────────────────── Reduced motion ───────────────────────────── */
@@ -267,12 +564,93 @@ html.lenis body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* ───────────────────────────── Print (the CV) ───────────────────────────── */
+
+@media print {
+  @page {
+    margin: 14mm 15mm;
+  }
+
+  :root {
+    --color-graphite: #fff;
+    --color-bone: #111;
+    --color-bone-soft: #2b2b2b;
+    --color-bone-mute: #555;
+    --color-line: #bbb;
+    --color-line-strong: #bbb;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    font-size: 9.5pt;
+    line-height: 1.4;
+  }
+
+  .cv {
+    padding: 0;
+  }
+
+  .cv header {
+    padding-bottom: 5mm;
+  }
+
+  .cv .title-xl {
+    font-size: 26pt;
+  }
+
+  .cv .title-md {
+    font-size: 11.5pt;
+  }
+
+  .cv .lede {
+    font-size: 11pt;
+    margin-top: 1mm;
+  }
+
+  .cv ul,
+  .cv dl {
+    gap: 2.2mm 8mm;
+    margin-top: 0;
+  }
+
+  .cv header ul,
+  .cv header p + ul + p {
+    margin-top: 2.5mm;
+  }
+
+  .cv-block {
+    display: grid;
+    grid-template-columns: 34mm 1fr;
+    gap: 6mm;
+    padding-block: 3.5mm;
+  }
+
+  .cv-block > * {
+    grid-column: auto;
+  }
+
+  .cv-entry {
+    break-inside: avoid;
+  }
+
+  .cv .cv-quiet {
+    font-size: 9pt;
+  }
+
+  .cv dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }

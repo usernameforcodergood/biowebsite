@@ -85,7 +85,7 @@ export async function submitInquiry(payload: unknown): Promise<SubmitResult> {
   if (limited) {
     return {
       ok: false,
-      message: `You've sent several requests in a short time, so I've paused the form for now. Please try again later — or email me at ${site.email}.`,
+      message: `You've sent several requests in a short time, so I've paused the form for now. Please try again later, or email me at ${site.email}.`,
     };
   }
 

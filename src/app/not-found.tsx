@@ -1,20 +1,18 @@
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <section className="container-page flex min-h-[70vh] flex-col justify-center py-24">
-      <p className="eyebrow text-ink-mute">Error 404 — off the map</p>
-      <h1 className="display mt-6 max-w-[16ch] text-[clamp(2.75rem,7vw,6rem)]">
-        Uncharted <span className="italic text-ink-soft">territory.</span>
-      </h1>
-      <p className="mt-8 max-w-md text-ink-soft">
-        This trail hasn&apos;t been marked yet. Some pages of the archive are still being written.
+    <section className="container-page flex min-h-[80svh] flex-col justify-center py-32">
+      <h1 className="title-xl max-w-[14ch]">This page isn&rsquo;t here.</h1>
+      <p className="lede mt-6 max-w-lg">The address may be mistyped, or the page was part of an older version of the site.</p>
+      <p className="mt-10 flex gap-8">
+        <Link href="/" className="link">
+          Go to the homepage
+        </Link>
+        <Link href="/#work" className="link">
+          See the projects
+        </Link>
       </p>
-      <Link href="/" className="group mt-10 inline-flex items-center gap-3 self-start border-b border-ink pb-1 text-sm">
-        <ArrowLeft className="size-4 transition-transform duration-500 group-hover:-translate-x-1" aria-hidden />
-        Back to the trailhead
-      </Link>
     </section>
   );
 }
