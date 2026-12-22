@@ -5,8 +5,8 @@ Nothing below is shown on the site as a placeholder. The pages simply leave it o
 ## To confirm
 
 - **The case studies.** They were written from each project's code, README and Git history. The facts are checked, but the reasons are told in your voice. Read them once and change anything you wouldn't say yourself, especially "The problem" and "What was difficult".
-- **OurWay.** Agree the case study text with OurWay before this goes live.
-- **Domain.** Is `nikolaoschantziaras.com` the final address? If not, set `NEXT_PUBLIC_SITE_URL`.
+- **OurWay.** Agree the case study text with OurWay. Until then its page is off the site; to publish it, take `ourway` out of `ON_HOLD` in `src/content/projects.ts`.
+- **Domain.** The site uses `nikolaos-chantziaras.vercel.app`. If you get a domain of your own, connect it in Vercel and set `NEXT_PUBLIC_SITE_URL` to it.
 
 ## To add
 

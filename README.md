@@ -44,7 +44,7 @@ What is still missing is listed in [docs/content-needed.md](docs/content-needed.
 
 1. Put its pictures in `public/images/projects/<slug>/`.
 2. Add an entry to `src/content/projects.ts`. TypeScript tells you what is required (`src/types/content.ts` explains each field).
-3. With a `caseStudy` it gets a page, a sitemap entry and links. Without one it is only listed.
+3. With a `caseStudy` it gets a page, a sitemap entry and links. Without one it is only listed. To take a case study off the site for a while, add its slug to `ON_HOLD` in the same file.
 
 New projects appear in the "Also" list on the homepage. To give one a large block, add its slug to `FEATURED` in `src/components/home/selected-work.tsx` along with a layout.
 
@@ -101,4 +101,4 @@ Setup:
 
 ## Deploy
 
-Vercel builds the repository as it is. Set `NEXT_PUBLIC_SITE_URL` to the real domain: canonical links, the sitemap and share images use it.
+Vercel builds the repository as it is. `NEXT_PUBLIC_SITE_URL` is the site's own address: canonical links, the sitemap and share images use it. Change it in Vercel when a domain is connected. Without it, `src/content/site.ts` falls back to the vercel.app address.

@@ -1,6 +1,15 @@
 import type { Project } from "@/types/content";
 
 /**
+ * Case studies that stay off the site for now. The project is still listed, but
+ * has no page and nothing links to one; its address leads to the project list
+ * (next.config.ts). Take a slug out to publish the page again.
+ *
+ * - ourway: until OurWay has agreed the text.
+ */
+export const ON_HOLD = ["ourway"];
+
+/**
  * Every project on the site, in the order it is shown. Facts come from each
  * project's own code, README and history (checked December 2026).
  *
@@ -8,7 +17,7 @@ import type { Project } from "@/types/content";
  * /public/images/projects/<slug>/. Its case study page, sitemap entry and
  * homepage block are generated from the data here.
  */
-export const projects: Project[] = [
+const entries: Project[] = [
   {
     slug: "ourway",
     title: "OurWay",
@@ -340,6 +349,8 @@ export const projects: Project[] = [
     stack: ["WordPress"],
   },
 ];
+
+export const projects = entries.map((p) => (ON_HOLD.includes(p.slug) ? { ...p, caseStudy: undefined } : p));
 
 /** Projects with a page of their own. */
 export const caseStudies = projects.filter((p) => p.caseStudy);
