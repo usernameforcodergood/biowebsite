@@ -4,7 +4,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {
-    return [{ source: "/workshop", destination: "/developer", permanent: true }];
+    // The developer page used to live here; it is now the homepage.
+    return [
+      { source: "/developer", destination: "/", permanent: false },
+      { source: "/workshop", destination: "/", permanent: false },
+    ];
   },
   images: {
     formats: ["image/avif", "image/webp"],

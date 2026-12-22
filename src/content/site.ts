@@ -7,11 +7,11 @@ export const site = {
   lastName: "Chantziaras",
   initials: "NC",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://nikolaoschantziaras.com",
-  title: "Nikolaos Chantziaras — Technology. Exploration. Creation.",
+  title: "Nikolaos Chantziaras — Websites, AI & custom software",
   description:
-    "Applied Informatics student at the University of Macedonia in Thessaloniki who learns by building — websites, a Java board game — and a scout since 2012.",
+    "Have an idea? Let's build it. Websites, AI assistants, automation and custom software, built by Nikolaos Chantziaras in Thessaloniki. See real projects and send a project request.",
   statement: "Curiosity without boundaries.",
-  pillars: ["Technology", "Exploration", "Creation"],
+  pillars: ["Web", "AI", "Automation", "Software"],
   location: "Thessaloniki, Greece",
   /** Shown in the footer. Kept static so pages stay fully prerendered. */
   year: "2026",
@@ -51,11 +51,11 @@ export const modeNav = {
   developer: {
     links: [
       { label: "Work", href: "/projects" },
-      { label: "Services", href: "/developer#services" },
-      { label: "Stack", href: "/developer#stack" },
+      { label: "Services", href: "/#services" },
+      { label: "Stack", href: "/#stack" },
       { label: "Notes", href: "/notes" },
     ],
-    cta: { label: "Start a project", href: "/developer#request" },
+    cta: { label: "Start a project", href: "/#request" },
   },
 } as const;
 

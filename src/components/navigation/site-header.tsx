@@ -65,7 +65,7 @@ export function SiteHeader() {
 
   // Dark pages (the documentary chapters and Developer mode) get a night
   // header — unless the paper-coloured mobile menu is open on top of them.
-  const night = (pathname.startsWith("/beyond") || pathname.startsWith("/developer")) && !open;
+  const night = (pathname.startsWith("/beyond") || pathname === "/") && !open;
 
   // Section links ("/cv#skills") are never marked current; page links are.
   const isActive = (href: string) => !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`));

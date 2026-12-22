@@ -12,7 +12,7 @@ export function ProcessSection() {
 
   return (
     <section aria-labelledby="process-title" className="container-page pt-28 md:pt-44">
-      <Label number="06">How it works</Label>
+      <Label number="05">How it works</Label>
       <h2 id="process-title" className={`${display} mt-6 max-w-[16ch] text-[clamp(2.5rem,5.6vw,5rem)]`}>
         From first message to <Accent>launch.</Accent>
       </h2>

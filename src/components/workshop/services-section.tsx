@@ -18,7 +18,7 @@ export function ServicesSection() {
     <section id="services" aria-labelledby="services-title" className="container-page scroll-mt-20 pt-28 md:pt-44">
       <div className="grid gap-8 md:grid-cols-12 md:items-end md:gap-6">
         <div className="md:col-span-8">
-          <Label number="03">What I can build</Label>
+          <Label number="02">What I can build</Label>
           <h2 id="services-title" className={`${display} mt-6 text-[clamp(2.5rem,5.6vw,5rem)]`}>
             Ideas and problems, turned into <Accent>working</Accent> tools.
           </h2>

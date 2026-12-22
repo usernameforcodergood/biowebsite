@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Reveal } from "@/components/animations/reveal";
 import { SplitWords } from "@/components/animations/split-words";
+import { CinematicFrame } from "@/components/hero/cinematic-frame";
 import { ArchiveStrip } from "@/components/photography/archive-strip";
 import { Copy } from "@/components/ui/copy";
 import { SocialIcon } from "@/components/ui/icons";
@@ -222,6 +223,10 @@ export default function AboutPage() {
           </p>
         </div>
       </Block>
+
+      <div className="pt-24 md:pt-36">
+        <CinematicFrame />
+      </div>
 
       <ArchiveStrip />
     </PageShell>

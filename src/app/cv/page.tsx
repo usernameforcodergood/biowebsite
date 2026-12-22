@@ -182,7 +182,7 @@ export default function CvPage() {
           <Block id="skills" title="Technical skills">
             <SkillGroups groups={TECH_GROUPS} />
             <Link
-              href="/developer"
+              href="/"
               className="group mt-10 inline-flex items-center gap-2 font-serif text-lg text-ink-soft hover:text-ink"
               data-print="hide"
             >

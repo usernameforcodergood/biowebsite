@@ -20,12 +20,15 @@ export const workshopHero = {
   disciplines: ["Web", "AI", "Automation", "Software", "Design"],
 };
 
+/** The whole bio on the homepage. More lives on /cv, /about and /beyond. */
 export const workshopIntro = {
-  label: "Not an agency",
+  label: "Who you'll work with",
   statement: ["No account managers, no hand-offs.", "You talk to the person who builds it."],
-  body: [
-    "I'm Nikolaos, an Applied Informatics student in Thessaloniki who learns by building. I work with modern web frameworks and AI-assisted development tools — Claude Code among them — to take an idea from a rough description to something that works.",
-    "You don't need a technical brief. Tell me what you want to achieve, and I'll suggest how to get there. And if a project isn't a good fit for me, I'll say so — and point you somewhere better if I can.",
+  body: "I'm Nikolaos, an Applied Informatics student in Thessaloniki who learns by building, with modern web frameworks and AI-assisted tools like Claude Code. Off-screen: a scout since 2012, and often somewhere on Mount Olympus.",
+  links: [
+    { label: "Read the CV", href: "/cv" },
+    { label: "About me", href: "/about" },
+    { label: "Beyond technology", href: "/beyond" },
   ],
 };
 

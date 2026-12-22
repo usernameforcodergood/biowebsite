@@ -5,7 +5,7 @@ import { photos } from "./photos";
  * Project index, sourced from the CV and each project's own README.
  * To add a project: append an entry, drop its images into
  * /public/images/projects/<slug>/, and its case study page is generated.
- * Set `featured` to show it on the home page.
+ * To feature it on the homepage, add its slug to `workshopProjects` in workshop.ts.
  */
 export const projects: Project[] = [
   {
@@ -26,7 +26,6 @@ export const projects: Project[] = [
       height: 900,
     },
     url: "https://ourway-activities.gr",
-    featured: true,
     caseStudy: {
       overview:
         "OurWay is a developing Greek organisation for outdoor, nature and experiential activities. Its website is meant to be more than a booking page: it should say that an experience is about what you discover along the way, not only where you go.",
@@ -75,7 +74,6 @@ export const projects: Project[] = [
     },
     url: "https://grec-restaurant.vercel.app",
     repo: "https://github.com/usernameforcodergood/GrecRestaurant",
-    featured: true,
     caseStudy: {
       overview:
         "Grec is a music taverna at Aigyptou 21, in the Ladadika district of Thessaloniki: Greek food, wine and live rebetiko and laiko music. The website gathers everything a guest needs on one page — the menu, the live-music programme and a photo gallery.",
@@ -105,7 +103,6 @@ export const projects: Project[] = [
     role: "Individual project — desktop application",
     dimension: "thinker",
     backdrop: photos.cairnClouds,
-    featured: true,
     caseStudy: {
       overview:
         "A Monopoly-style board game set in Thessaloniki, for two to four players, with a Swing graphical interface: property purchase and rent, taxes, jail, bankruptcy and weighted random event cards.",
@@ -175,8 +172,6 @@ export const projects: Project[] = [
     },
   },
 ];
-
-export const featuredProjects = projects.filter((p) => p.featured);
 
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);

@@ -44,7 +44,6 @@ export interface Project {
   screen?: Photo;
   url?: string;
   repo?: string;
-  featured?: boolean;
   caseStudy: CaseStudy;
 }
 
@@ -127,13 +126,4 @@ export interface ServiceCategory {
 export interface ProcessStep {
   title: string;
   detail: string;
-}
-
-export interface DimensionEntry {
-  id: Dimension;
-  numeral: string;
-  title: string;
-  summary: string;
-  topics: string[];
-  image: Photo;
 }

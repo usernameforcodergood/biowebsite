@@ -8,7 +8,7 @@ import { ownerNotification, visitorAcknowledgment } from "./inquiry-emails";
 import { ATTACHMENTS_BUCKET, requireSupabase } from "./supabase";
 
 /**
- * Data access for project inquiries submitted from /developer. There is no
+ * Data access for project inquiries submitted from the homepage. There is no
  * admin UI: requests arrive by email (with download links for attachments)
  * and can be browsed in the Supabase dashboard.
  */

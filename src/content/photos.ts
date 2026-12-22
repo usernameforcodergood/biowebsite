@@ -203,10 +203,9 @@ export const photos = {
 } satisfies Record<string, Photo>;
 
 /**
- * The establishing shot on the home page: a slow sequence of personal
+ * The photo film on the About page: a slow sequence of personal
  * photographs. `focus` is the CSS object-position that keeps the subject in
- * view when a portrait photo fills the wide frame. The first slide is also
- * the intro loader's image, so the two must stay identical.
+ * view when a portrait photo fills the wide frame.
  */
 export const heroSequence: Array<Photo & { focus: string }> = [
   { ...photos.olympusStefani, focus: "50% 62%" },

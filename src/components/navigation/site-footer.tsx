@@ -55,7 +55,7 @@ export function SiteFooter() {
             </div>
             <nav aria-label="Footer">
               <ul className="flex flex-wrap gap-x-6 gap-y-2 font-serif text-lg">
-                {[{ label: "CV", href: "/cv" }, { label: "Developer", href: "/developer" }, ...nav, { label: "Contact", href: "/contact" }].map((item) => (
+                {[{ label: "Home", href: "/" }, ...nav, { label: "CV", href: "/cv" }, { label: "Contact", href: "/contact" }].map((item) => (
                   <li key={item.href}>
                     <Link href={item.href} className="text-bone/80 transition-colors hover:text-bone">
                       {item.label}

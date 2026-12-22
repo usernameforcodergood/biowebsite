@@ -136,6 +136,11 @@ html[data-intro="playing"] body {
   overflow: hidden;
 }
 
+/* Hold the hero's entrance until the loader hands over. */
+html[data-intro="playing"] :is(.animate-rise, .animate-fade) {
+  animation-play-state: paused;
+}
+
 /* Safety net: if JavaScript never runs, the loader removes itself. */
 [data-intro-loader] {
   animation: intro-failsafe 0s linear 9s forwards;

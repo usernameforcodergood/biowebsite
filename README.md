@@ -1,6 +1,6 @@
-# Nikolaos Chantziaras — Field Journal
+# Nikolaos Chantziaras
 
-Personal website and living archive: technology, projects and exploration.
+Developer portfolio and project requests, with a small bio on the side (CV, About, Beyond).
 
 Built with Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, Motion, Lenis and Lucide.
 
@@ -18,7 +18,8 @@ All copy and data live in `src/content/` and never inside components:
 | File | What it controls |
 | --- | --- |
 | `site.ts` | Name, statement, email, social links |
-| `home.ts` | Hero, intro, Thinker/Builder/Explorer, Currently, Beyond, archive strip |
+| `workshop.ts` | The homepage: hero, services, process, short bio, request copy |
+| `home.ts` | Bio facts, Currently, archive strip |
 | `projects.ts` | Project frames and case studies |
 | `photos.ts` | Photo library with alt text, location and credit |
 
@@ -33,16 +34,16 @@ The site has two sides, switched from the pill in the header:
 | Route | Mode | Look |
 | --- | --- | --- |
 | `/cv` | CV — education, experience, skills, certifications, languages, activities, contact | Paper, editorial |
-| `/developer` | Developer — projects, services, toolbox, experiments, process, project request form | Night, experimental |
+| `/` | Developer (homepage) — projects, services, toolbox, experiments, process, project request form | Night, experimental |
 
-`/workshop` redirects to `/developer`. On shared pages (About, Work, Notes…) the last chosen mode is kept (localStorage), and `<html data-mode>` is set before first paint so the navigation never flickers (`src/lib/mode.ts`). Switching modes plays a directional wipe (View Transitions, `globals.css`).
+`/developer` and `/workshop` redirect to `/`. On shared pages (About, Work, Notes…) the last chosen mode is kept (localStorage), and `<html data-mode>` is set before first paint so the navigation never flickers (`src/lib/mode.ts`). Switching modes plays a directional wipe (View Transitions, `globals.css`).
 
 - CV copy comes from `src/content/biography.ts`. To offer a real PDF, put it in `public/` and set `cvPdf` in `src/content/site.ts`; until then the button prints the page to PDF.
 - Developer copy lives in `src/content/workshop.ts`. Add a project slug to `workshopProjects` to feature it under Selected work.
 
 ## Project requests
 
-Requests from `/developer#request` are stored in Supabase (Postgres, plus a private storage bucket for attachments, uploaded straight from the browser through signed URLs) and trigger two emails through Resend: a notification to you — with every detail and 30-day download links for the files — and an acknowledgment to the visitor. Spam protection: honeypot, minimum fill time, link limits and database-backed rate limits.
+Requests from `/#request` are stored in Supabase (Postgres, plus a private storage bucket for attachments, uploaded straight from the browser through signed URLs) and trigger two emails through Resend: a notification to you — with every detail and 30-day download links for the files — and an acknowledgment to the visitor. Spam protection: honeypot, minimum fill time, link limits and database-backed rate limits.
 
 There is no admin page. Reply straight from the notification email; browse or edit requests in the Supabase dashboard (Table Editor → `inquiries`, where `status`, `notes`, `estimated_cost` and `proposed_price` are yours to fill in; Storage → `inquiry-attachments`).
 

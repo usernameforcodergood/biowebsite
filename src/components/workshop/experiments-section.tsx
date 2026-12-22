@@ -16,7 +16,7 @@ export function ExperimentsSection() {
     <section id="experiments" aria-labelledby="experiments-title" className="container-page scroll-mt-20 pt-28 md:pt-44">
       <div className="grid gap-8 md:grid-cols-12 md:items-end md:gap-6">
         <div className="md:col-span-7">
-          <Label number="05">Technical experiments</Label>
+          <Label number="04">Technical experiments</Label>
           <h2 id="experiments-title" className={`${display} mt-6 text-[clamp(2.5rem,5vw,4.25rem)]`}>
             Built to <Accent>learn.</Accent>
           </h2>

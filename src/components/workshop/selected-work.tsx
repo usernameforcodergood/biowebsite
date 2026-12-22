@@ -20,7 +20,7 @@ export function SelectedWork() {
     <section id="work" aria-labelledby="work-title" className="container-page scroll-mt-20 pt-28 md:pt-44">
       <div className="grid gap-8 md:grid-cols-12 md:items-end md:gap-6">
         <div className="md:col-span-7">
-          <Label number="02">Selected work</Label>
+          <Label number="01">Selected work</Label>
           <h2 id="work-title" className={`${display} mt-6 text-[clamp(2.5rem,5.6vw,5rem)]`}>
             Things I&rsquo;ve <Accent>built.</Accent>
           </h2>

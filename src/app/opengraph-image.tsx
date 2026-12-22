@@ -3,11 +3,11 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/content/site";
 
-export const alt = "Nikolaos Chantziaras — Technology. Exploration. Creation.";
+export const alt = "Nikolaos Chantziaras — Websites, AI and custom software";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Share card: Stefani on Mount Olympus, the name, and the three pillars. */
+/** Share card: Stefani on Mount Olympus, the promise, and what I build. */
 /** File reads are cached so the card can be prerendered at build time. */
 async function loadImages() {
   "use cache";
@@ -45,12 +45,12 @@ export default async function OpengraphImage() {
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={portrait} alt="" width={64} height={64} style={{ borderRadius: 999 }} />
-            <span style={{ fontSize: 26, letterSpacing: 3, textTransform: "uppercase", opacity: 0.8 }}>Field Journal — Vol. 01</span>
+            <span style={{ fontSize: 26, letterSpacing: 3, textTransform: "uppercase", opacity: 0.8 }}>{site.name}</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <span style={{ fontSize: 84, lineHeight: 1, letterSpacing: -2 }}>{site.name}</span>
+            <span style={{ fontSize: 84, lineHeight: 1, letterSpacing: -2 }}>Have an idea? Let&rsquo;s build it.</span>
             <span style={{ fontSize: 30, opacity: 0.8 }}>
-              Applied Informatics · {site.pillars.join(" · ")}
+              {site.pillars.join(" · ")}
             </span>
           </div>
         </div>

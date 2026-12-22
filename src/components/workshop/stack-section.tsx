@@ -12,7 +12,7 @@ export function StackSection() {
     <section id="stack" aria-labelledby="stack-title" className="container-page scroll-mt-20 pt-28 md:pt-44">
       <div className="grid gap-10 md:grid-cols-12 md:gap-6">
         <div className="md:col-span-4">
-          <Label number="04">Technologies & tools</Label>
+          <Label number="03">Technologies & tools</Label>
           <h2 id="stack-title" className={`${display} mt-6 text-[clamp(2.5rem,5vw,4.25rem)]`}>
             The <Accent>toolbox.</Accent>
           </h2>

@@ -5,8 +5,8 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { INTRO_COMPLETE_EVENT, INTRO_EVENT } from "@/hooks/use-intro-ready";
-import { heroSequence } from "@/content/photos";
 import { site } from "@/content/site";
+import { workshopHero } from "@/content/workshop";
 
 const EASE = [0.76, 0, 0.24, 1] as const;
 const TILE = "4.75rem"; // half of the 9.5rem tile
@@ -27,13 +27,10 @@ function complete() {
 }
 
 /**
- * Toba-style intro in three movements:
- *   1. count  — a small tile of the opening photograph, and a counter
+ * Intro in three movements:
+ *   1. count  — a small tile of the hero photograph, and a counter
  *   2. expand — the tile opens to fill the screen
- *   3. settle — the photo glides down into the photo frame on the home page,
- *               matching its exact position, crop and corner radius, while
- *               the page fades in around it. The loader then steps away,
- *               leaving the identical photograph underneath — no visible cut.
+ *   3. settle — the loader dissolves into the identical hero underneath
  * Plays once per session, only when a visit starts on the home page.
  */
 export function IntroLoader() {
@@ -43,10 +40,6 @@ export function IntroLoader() {
   const progress = useMotionValue(0);
 
   const root = useRef<HTMLDivElement>(null);
-  const settleClip = useRef<HTMLDivElement>(null);
-  const imageBox = useRef<HTMLDivElement>(null);
-  const shade = useRef<HTMLDivElement>(null);
-  const grade = useRef<HTMLDivElement>(null);
 
   // Navigating away mid-intro releases the page immediately.
   useEffect(() => {
@@ -81,78 +74,11 @@ export function IntroLoader() {
     }
     if (phase !== "settle") return;
 
-    // Hand over first, so the page lays out exactly as it will end up,
-    // then measure the frame on the next frame.
+    // Start the hero's entrance, then dissolve: the same photograph, with the
+    // same framing and grade, is already underneath.
     release();
-    let cancelled = false;
-    const stops: Array<() => void> = [];
-
-    const raf = requestAnimationFrame(() => {
-      if (cancelled) return;
-      const frame = document.querySelector<HTMLElement>("[data-intro-target]");
-      const photo = frame?.querySelector<HTMLElement>("[data-intro-image]");
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const f = frame?.getBoundingClientRect();
-      const v = photo?.getBoundingClientRect();
-
-      // No frame on screen (e.g. restored scroll position): simply fade.
-      if (!f || !v || f.top >= vh || f.bottom <= 0) {
-        const a = animate(root.current!, { opacity: 0 }, { duration: 0.7, ease: EASE, onComplete: () => setPhase("gone") });
-        stops.push(() => a.stop());
-        return;
-      }
-
-      const radius = parseFloat(getComputedStyle(frame!).borderTopLeftRadius) || 20;
-      const DURATION = 1.15;
-
-      // Outer clip shrinks from the full screen to the frame's box.
-      stops.push(
-        animate(
-          settleClip.current!,
-          {
-            clipPath: [
-              "inset(0px 0px 0px 0px round 0px)",
-              `inset(${f.top}px ${vw - f.right}px ${vh - f.bottom}px ${f.left}px round ${radius}px)`,
-            ],
-          },
-          { duration: DURATION, ease: EASE },
-        ).stop,
-      );
-
-      // The photo itself moves to where the photo layer sits inside the frame,
-      // so the crop matches the image underneath exactly.
-      const box = imageBox.current!;
-      box.style.right = "auto";
-      box.style.bottom = "auto";
-      stops.push(
-        animate(
-          box,
-          { top: [0, v.top], left: [0, v.left], width: [vw, v.width], height: [vh, v.height] },
-          { duration: DURATION, ease: EASE },
-        ).stop,
-      );
-
-      // Swap the loader's flat shade for the frame's own gradient.
-      stops.push(animate(shade.current!, { opacity: 0 }, { duration: DURATION * 0.8 }).stop);
-      stops.push(animate(grade.current!, { opacity: 1 }, { duration: DURATION * 0.8 }).stop);
-
-      // The night backdrop dissolves so the page appears around the photo.
-      stops.push(animate(root.current!, { backgroundColor: "rgba(15,17,15,0)" }, { duration: 0.8, ease: EASE }).stop);
-
-      // Once landed, step away: the identical photograph is underneath.
-      const t = setTimeout(() => {
-        const a = animate(settleClip.current!, { opacity: 0 }, { duration: 0.45, onComplete: () => setPhase("gone") });
-        stops.push(() => a.stop());
-      }, DURATION * 1000);
-      stops.push(() => clearTimeout(t));
-    });
-
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(raf);
-      stops.forEach((s) => s());
-    };
+    const fade = animate(root.current!, { opacity: 0 }, { duration: 0.7, ease: EASE, onComplete: () => setPhase("gone") });
+    return () => fade.stop();
   }, [phase]);
 
   useEffect(() => {
@@ -171,7 +97,7 @@ export function IntroLoader() {
       className="pointer-events-none fixed inset-0 z-[100] text-bone"
       style={{ backgroundColor: "rgb(15,17,15)" }}
     >
-      <div ref={settleClip} className="absolute inset-0">
+      <div className="absolute inset-0">
         {/* Tile → full screen */}
         <motion.div
           className="absolute inset-0 bg-night-soft"
@@ -183,30 +109,26 @@ export function IntroLoader() {
           }}
           transition={{ duration: 1, ease: EASE }}
         >
-          <div ref={imageBox} className="absolute inset-0">
+          <div className="absolute inset-0">
             <motion.div
               className="absolute inset-0"
               initial={{ scale: 1.25 }}
               animate={{ scale: expanded ? 1 : 1.25 }}
               transition={{ duration: 1.25, ease: EASE }}
             >
-              {/* Same file and framing as the first photo in the home page frame. */}
+              {/* Same file, framing and grade as WorkshopHero. */}
               <Image
-                src={heroSequence[0].src}
+                src={workshopHero.image.src}
                 alt=""
                 fill
                 preload
-                unoptimized
+                quality={75}
                 sizes="100vw"
-                className="object-cover"
-                style={{ objectPosition: heroSequence[0].focus }}
+                className="object-cover object-[62%_66%] brightness-[0.62] saturate-[0.7]"
               />
             </motion.div>
-            <div ref={shade} className="absolute inset-0 bg-night/25" />
-            <div
-              ref={grade}
-              className="absolute inset-0 bg-gradient-to-t from-night/75 via-night/10 to-night/30 opacity-0"
-            />
+            <div className="absolute inset-0 bg-gradient-to-b from-night/85 via-night/30 to-night" />
+            <div className="absolute inset-0 bg-gradient-to-r from-night/75 via-night/25 to-transparent" />
           </div>
         </motion.div>
       </div>
@@ -238,7 +160,7 @@ export function IntroLoader() {
         </div>
 
         <p className="eyebrow absolute bottom-6 left-1/2 -translate-x-1/2 text-bone/40 md:bottom-8">
-          Field Journal — Vol. 01
+          {site.location}
         </p>
       </motion.div>
     </div>

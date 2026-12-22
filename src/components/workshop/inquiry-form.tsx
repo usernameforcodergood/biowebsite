@@ -2,7 +2,7 @@
 
 import { ArrowRight, Check, LoaderCircle, Paperclip, X } from "lucide-react";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
-import { completeInquiry, submitInquiry } from "@/app/developer/actions";
+import { completeInquiry, submitInquiry } from "@/app/actions";
 import { site } from "@/content/site";
 import {
   ACCEPTED_EXTENSIONS,

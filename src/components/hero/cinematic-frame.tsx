@@ -5,7 +5,6 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { heroSequence } from "@/content/photos";
-import { site } from "@/content/site";
 import { useIntroComplete } from "@/hooks/use-intro-ready";
 import { isTodo } from "@/lib/utils";
 
@@ -14,13 +13,10 @@ const FADE = 1.6; // s cross-fade
 const EASE = [0.45, 0, 0.55, 1] as const;
 
 /**
- * The establishing shot. Personal photographs cross-fade inside a rounded
+ * The photo film on the About page. Personal photographs cross-fade inside a rounded
  * frame that grows to full width as it reaches the centre of the screen.
  * Each one drifts slowly forward (a Ken Burns push-in) so the frame feels
  * like film without the weight or softness of a compressed video.
- *
- * The first photograph is the intro loader's image: the sequence only starts
- * once the loader has landed in this frame, so the handoff has no cut.
  */
 export function CinematicFrame() {
   const ref = useRef<HTMLDivElement>(null);
@@ -60,12 +56,10 @@ export function CinematicFrame() {
     <section aria-label="Curiosity without boundaries" className="container-page">
       <motion.div
         ref={ref}
-        data-intro-target
         style={reduce ? { borderRadius: 20 } : { scale, borderRadius: radius }}
         className="relative isolate aspect-[4/5] origin-top overflow-hidden bg-night text-bone sm:aspect-[4/3] lg:aspect-[16/8]"
       >
         <motion.div
-          data-intro-image
           className="absolute inset-0 -z-10"
           style={reduce ? undefined : { scale: inner }}
         >
@@ -110,7 +104,7 @@ export function CinematicFrame() {
 
         <div className="flex h-full flex-col justify-between p-5 sm:p-8 md:p-12">
           <div className="eyebrow flex items-start justify-between gap-4 text-bone/75">
-            <span>{site.pillars.join(" · ")}</span>
+            <span>Off-screen</span>
             <span className="hidden tabular-nums sm:inline">
               N° {String(index + 1).padStart(2, "0")} / {String(heroSequence.length).padStart(2, "0")}
             </span>

@@ -14,11 +14,11 @@ export const MODE_STORAGE_KEY = "nc-mode";
 export const MODE_EVENT = "nc:mode";
 export const DEFAULT_MODE: Mode = "developer";
 
-export const MODE_HOME: Record<Mode, string> = { cv: "/cv", developer: "/developer" };
+export const MODE_HOME: Record<Mode, string> = { cv: "/cv", developer: "/" };
 
 export function modeFromPath(pathname: string): Mode | null {
   if (pathname === "/cv" || pathname.startsWith("/cv/")) return "cv";
-  if (pathname === "/developer" || pathname.startsWith("/developer/") || pathname.startsWith("/workshop")) return "developer";
+  if (pathname === "/") return "developer"; // the homepage is the developer side
   return null;
 }
 
@@ -41,4 +41,4 @@ export function switchHref(target: Mode, pathname: string, hash = ""): string {
  * Inline, render-blocking script: decides the mode before the first paint so
  * the navigation never flashes the wrong variant.
  */
-export const modeScript = `(function(){try{var p=location.pathname,d=document.documentElement,m=null;if(p==='/cv'||p.indexOf('/cv/')===0)m='cv';else if(p==='/developer'||p.indexOf('/developer/')===0||p.indexOf('/workshop')===0)m='developer';if(m){localStorage.setItem('${MODE_STORAGE_KEY}',m)}else{m=localStorage.getItem('${MODE_STORAGE_KEY}');if(m!=='cv'&&m!=='developer')m='${DEFAULT_MODE}'}d.dataset.mode=m}catch(e){document.documentElement.dataset.mode='${DEFAULT_MODE}'}})();`;
+export const modeScript = `(function(){try{var p=location.pathname,d=document.documentElement,m=null;if(p==='/cv'||p.indexOf('/cv/')===0)m='cv';else if(p==='/')m='developer';if(m){localStorage.setItem('${MODE_STORAGE_KEY}',m)}else{m=localStorage.getItem('${MODE_STORAGE_KEY}');if(m!=='cv'&&m!=='developer')m='${DEFAULT_MODE}'}d.dataset.mode=m}catch(e){document.documentElement.dataset.mode='${DEFAULT_MODE}'}})();`;
