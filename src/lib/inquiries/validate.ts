@@ -76,11 +76,11 @@ export function validateInquiry(input: InquiryInput): FieldErrors {
 
   if (!input.email) errors.email = "I need an email address to reply to you.";
   else if (input.email.length > LIMITS.email.max || !EMAIL_RE.test(input.email))
-    errors.email = "That doesn't look like an email address — could you check it?";
+    errors.email = "That doesn't look like an email address. Could you check it?";
 
   if (input.company.length > LIMITS.company.max) errors.company = `Please keep it under ${LIMITS.company.max} characters.`;
 
-  if (input.needs.length === 0) errors.needs = "Pick at least one option — “Something else” is fine.";
+  if (input.needs.length === 0) errors.needs = "Pick at least one option. “Something else” is fine.";
 
   if (input.projectTitle.length > LIMITS.projectTitle.max)
     errors.projectTitle = `Please keep the title under ${LIMITS.projectTitle.max} characters.`;
@@ -89,7 +89,7 @@ export function validateInquiry(input: InquiryInput): FieldErrors {
   else if (input.description.length < LIMITS.description.min)
     errors.description = "A couple of sentences more would help me understand it.";
   else if (input.description.length > LIMITS.description.max)
-    errors.description = `Please keep it under ${LIMITS.description.max.toLocaleString("en-US")} characters — we can go into detail later.`;
+    errors.description = `Please keep it under ${LIMITS.description.max.toLocaleString("en-US")} characters. We can go into detail later.`;
 
   if (input.problem.length > LIMITS.problem.max)
     errors.problem = `Please keep it under ${LIMITS.problem.max.toLocaleString("en-US")} characters.`;
@@ -123,7 +123,7 @@ export function validateFileSet(files: FileMeta[]): string | null {
   if (files.length > FILE_RULES.maxFiles) return `You can attach up to ${FILE_RULES.maxFiles} files.`;
   const total = files.reduce((sum, f) => sum + f.size, 0);
   if (total > FILE_RULES.maxTotalBytes)
-    return `Together the files are over ${formatBytes(FILE_RULES.maxTotalBytes)} — please leave one out, or share a link instead.`;
+    return `Together the files are over ${formatBytes(FILE_RULES.maxTotalBytes)}. Please leave one out, or share a link instead.`;
   if (files.some((f) => validateFile(f))) return "Please remove the files marked below.";
   return null;
 }

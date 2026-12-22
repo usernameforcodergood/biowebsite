@@ -1,75 +1,74 @@
 /**
  * Content model. Everything on the site is driven by typed data in
- * `src/content`, so adding a project, photo or note never touches UI code.
+ * `src/content`, so adding a project never touches a component.
  *
- * Convention: any string beginning with "TODO:" is a placeholder for
- * information only Nikolaos can provide. The UI renders it in a visibly
- * different style (see <Copy />) so nothing invented reaches production.
+ * Rule: leave a field out rather than guess. Optional fields simply don't
+ * render; what is still missing is listed in docs/content-needed.md.
  */
 
-export type Dimension = "thinker" | "builder" | "explorer";
-
-export interface Photo {
+export interface Picture {
   src: string;
   alt: string;
   width: number;
   height: number;
-  /** Where the photo was taken. Use "TODO:" when unknown. */
-  location?: string;
-  /** Who the photo belongs to, e.g. "Personal" or "OurWay archive". */
-  credit?: string;
-  year?: string;
+  /** One line under the picture, when it needs explaining. */
+  caption?: string;
 }
 
 export interface SocialLink {
   label: string;
   href: string;
-  icon: "github" | "linkedin" | "instagram" | "facebook" | "mail";
+  icon: "github" | "linkedin";
 }
+
+export type ProjectStatus = "Pre-launch" | "Complete" | "Ongoing" | "Practice";
 
 export interface Project {
   slug: string;
-  number: string;
   title: string;
-  /** Short subtitle after the colon, Toba-style: "Title: subtitle". */
-  tagline: string;
-  status: "Live" | "Complete" | "In development" | "Concept" | "Placeholder";
-  tags: string[];
+  /** What it is, in one sentence. */
+  purpose: string;
+  status: ProjectStatus;
+  /** What the status means here, e.g. what a visitor finds at the address. */
+  statusNote: string;
   year: string;
+  /** Solo or team, and what I did in it. */
   role: string;
-  dimension: Dimension;
-  /** Landscape behind the screenshot — places the project somewhere real. */
-  backdrop: Photo;
-  /** Screenshot floating on the backdrop. Omit for a placeholder frame. */
-  screen?: Photo;
-  url?: string;
-  repo?: string;
-  featured?: boolean;
-  caseStudy: CaseStudy;
-}
-
-/** Each field is prose; use "TODO:" for sections only Nikolaos can write. */
-export interface CaseStudy {
-  overview: string;
-  objective: string;
-  contribution: string;
   stack: string[];
-  /** Concrete technical points, written as short statements. */
-  highlights: string[];
-  process: string;
-  challenges: string;
-  lessons: string;
-  gallery?: Photo[];
+  /** The one engineering point worth knowing, shown on the homepage. */
+  highlight?: { title: string; text: string };
+  picture?: Picture;
+  /** A tall second picture, e.g. the phone layout. */
+  phone?: Picture;
+  links?: { live?: { label: string; href: string }; source?: string };
+  /** Projects without one are listed, but have no page of their own. */
+  caseStudy?: CaseStudy;
 }
 
-export interface TimelineEntry {
-  year: string;
+export interface CaseStudy {
+  problem: string[];
+  contribution: string[];
+  architecture: Architecture;
+  decisions: Decision[];
+  /** Difficulties met on the way, and what solved them. */
+  difficulties: Array<{ title: string; problem: string; solution: string }>;
+  /** Where the project stands today. */
+  state: string;
+}
+
+/** One path through the system, drawn as steps moving between lanes. */
+export interface Architecture {
   title: string;
-  place?: string;
-  detail?: string;
-  dimension: Dimension;
-  /** Still ongoing. */
-  present?: boolean;
+  intro: string;
+  lanes: string[];
+  steps: Array<{ lane: number; title: string; detail: string }>;
+}
+
+export interface Decision {
+  title: string;
+  text: string;
+  /** A few real lines from the project. Never invented. */
+  excerpt?: { file: string; code: string };
 }
 
 export interface ExperienceEntry {
@@ -79,61 +78,7 @@ export interface ExperienceEntry {
   detail: string;
 }
 
-export interface ArchivePhoto extends Photo {
-  id: string;
-  category: "Summits" | "Trails" | "Forests" | "Places" | "People" | "Travel";
-}
-
-export type NoteBlock =
-  | { type: "p"; text: string }
-  | { type: "h2"; text: string }
-  | { type: "quote"; text: string }
-  | { type: "list"; items: string[] };
-
-export interface Note {
-  slug: string;
+export interface ExperienceGroup {
   title: string;
-  excerpt: string;
-  date: string; // ISO yyyy-mm-dd
-  category: "Technology" | "Programming" | "Thoughts" | "Travel" | "Lessons";
-  dimension: Dimension;
-  readingMinutes: number;
-  body: NoteBlock[];
-}
-
-export interface CurrentlyItem {
-  label: string;
-  value: string;
-  detail?: string;
-}
-
-/** A service category on the Workshop page. */
-export interface ServiceCategory {
-  id: string;
-  /** Rendered as "plain *accent*" — the accent is set in italic serif. */
-  title: [plain: string, accent: string];
-  /** One plain-language sentence: what it is. */
-  summary: string;
-  /** What problems it solves, in the visitor's terms. */
-  solves: string;
-  /** Concrete things that could be built. */
-  examples: string[];
-  /** The services in this category. */
-  includes: string[];
-  /** Options pre-selected in the request form by "Start a project like this". */
-  needs: string[];
-}
-
-export interface ProcessStep {
-  title: string;
-  detail: string;
-}
-
-export interface DimensionEntry {
-  id: Dimension;
-  numeral: string;
-  title: string;
-  summary: string;
-  topics: string[];
-  image: Photo;
+  entries: ExperienceEntry[];
 }
