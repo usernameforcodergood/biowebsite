@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { ON_HOLD } from "./src/content/projects";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -15,6 +16,7 @@ const nextConfig: NextConfig = {
       "/notes/:slug": "/",
       "/projects/field-journal": "/projects/this-site",
       "/projects/it-consulting-site": "/#work",
+      ...Object.fromEntries(ON_HOLD.map((slug) => [`/projects/${slug}`, "/#work"])),
     };
     return Object.entries(moved).map(([source, destination]) => ({ source, destination, permanent: false }));
   },

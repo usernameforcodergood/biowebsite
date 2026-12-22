@@ -42,14 +42,21 @@ export function Engineering() {
                 <p className="mt-4 max-w-[52ch] font-medium">{area.items.join(", ")}</p>
                 <p className="mt-3 text-[0.9688rem] text-bone-mute">
                   Used in{" "}
-                  {area.usedIn.map((slug, i) => (
-                    <span key={slug}>
-                      {i > 0 && (i === area.usedIn.length - 1 ? " and " : ", ")}
-                      <Link href={`/projects/${slug}`} className="link">
-                        {getProject(slug)!.title}
-                      </Link>
-                    </span>
-                  ))}
+                  {area.usedIn.map((slug, i) => {
+                    const { title, caseStudy } = getProject(slug)!;
+                    return (
+                      <span key={slug}>
+                        {i > 0 && (i === area.usedIn.length - 1 ? " and " : ", ")}
+                        {caseStudy ? (
+                          <Link href={`/projects/${slug}`} className="link">
+                            {title}
+                          </Link>
+                        ) : (
+                          title
+                        )}
+                      </span>
+                    );
+                  })}
                 </p>
               </li>
             ))}

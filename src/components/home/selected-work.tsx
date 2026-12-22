@@ -23,12 +23,26 @@ function Title({ project }: { project: Project }) {
   return (
     <>
       <h3 className="title-xl">
-        <Link href={`/projects/${project.slug}`} className="hover:text-verdigris">
-          {project.title}
-        </Link>
+        {project.caseStudy ? (
+          <Link href={`/projects/${project.slug}`} className="hover:text-verdigris">
+            {project.title}
+          </Link>
+        ) : (
+          project.title
+        )}
       </h3>
       <p className="lede mt-5 max-w-[34ch]">{project.purpose}</p>
     </>
+  );
+}
+
+/** Around a picture: it leads to the case study too, if there is one. */
+function PictureLink({ project, className, children }: { project: Project; className: string; children: React.ReactNode }) {
+  if (!project.caseStudy) return <div className={className}>{children}</div>;
+  return (
+    <Link href={`/projects/${project.slug}`} tabIndex={-1} aria-hidden className={className}>
+      {children}
+    </Link>
   );
 }
 
@@ -37,9 +51,9 @@ function OurWay({ project }: { project: Project }) {
   return (
     <article className="pb-24 md:pb-36">
       <div className="grid items-end gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] lg:gap-x-10 lg:pr-[clamp(1.25rem,4.5vw,4.5rem)]">
-        <Link href={`/projects/${project.slug}`} tabIndex={-1} aria-hidden className="project-frame reveal block">
+        <PictureLink project={project} className="project-frame reveal block">
           <ProjectPicture project={project} sizes="(min-width: 64rem) 76vw, 100vw" className="aspect-[16/10] lg:rounded-r-[4px]" />
-        </Link>
+        </PictureLink>
         {project.phone && (
           <Image
             src={project.phone.src}
@@ -70,14 +84,9 @@ function Monothessaloniki({ project }: { project: Project }) {
   return (
     <article className="overflow-clip bg-plate py-20 md:py-28">
       <div className="container-page grid items-center gap-x-10 gap-y-12 lg:grid-cols-12">
-        <Link
-          href={`/projects/${project.slug}`}
-          tabIndex={-1}
-          aria-hidden
-          className="board-table block lg:order-last lg:col-span-7 lg:-mr-[6vw]"
-        >
+        <PictureLink project={project} className="board-table block lg:order-last lg:col-span-7 lg:-mr-[6vw]">
           <ProjectPicture project={project} sizes="(min-width: 64rem) 60vw, 96vw" className="board overflow-visible" />
-        </Link>
+        </PictureLink>
         <div className="flex flex-col gap-9 lg:col-span-5">
           <div>
             <Title project={project} />
@@ -104,14 +113,9 @@ function Grec({ project }: { project: Project }) {
           <ProjectLinks project={project} withCaseStudy />
         </div>
         <ProjectFacts project={project} className="self-end lg:col-span-3" />
-        <Link
-          href={`/projects/${project.slug}`}
-          tabIndex={-1}
-          aria-hidden
-          className="project-frame reveal order-first block lg:order-none lg:col-span-9"
-        >
+        <PictureLink project={project} className="project-frame reveal order-first block lg:order-none lg:col-span-9">
           <ProjectPicture project={project} sizes="(min-width: 64rem) 68vw, 92vw" className="aspect-[16/9.4] rounded-[4px]" />
-        </Link>
+        </PictureLink>
       </div>
     </article>
   );

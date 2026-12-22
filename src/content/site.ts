@@ -8,7 +8,7 @@ export const site = {
   /** The two lines beside the name on the first screen. */
   role: "Software Developer / Applied Informatics",
   motto: "Building software. Understanding systems. Solving problems.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://nikolaoschantziaras.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://nikolaos-chantziaras.vercel.app",
   title: "Nikolaos Chantziaras, software developer",
   description:
     "Software developer and Applied Informatics student in Thessaloniki. Case studies of the websites and software I have built, from the interface to the database.",
