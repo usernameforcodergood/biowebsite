@@ -134,6 +134,8 @@ export function MechanismStage() {
       if (signal.aborted) return;
       mechanismStore.set({ available: true });
       if (calm || savesData()) await whenAsked(signal);
+      if (signal.aborted) return;
+      mechanismStore.set({ building: true });
 
       // A fresh canvas every time: one that has been released can't be used again.
       const canvas = document.createElement("canvas");
@@ -163,7 +165,7 @@ export function MechanismStage() {
         let frames = 0;
         scene.onFrame(() => {
           // Swap only once the object has really been drawn.
-          if (++frames === (calm ? 1 : 3)) mechanismStore.set({ ready: true });
+          if (++frames === (calm ? 1 : 3)) mechanismStore.set({ ready: true, building: false });
           if (!reading || !scene) return;
           // All names line up in one column; the leader lines make up the difference.
           const { x, y } = scene.locate(reading);
@@ -175,7 +177,7 @@ export function MechanismStage() {
       } catch {
         // No usable WebGL after all: the still images are already in place.
         canvas.remove();
-        mechanismStore.set({ available: false, exploring: false });
+        mechanismStore.set({ available: false, building: false, exploring: false });
       }
     })();
 
@@ -185,7 +187,7 @@ export function MechanismStage() {
       cancelAnimationFrame(queued);
       scene?.dispose();
       holder.querySelector("canvas")?.remove();
-      mechanismStore.set({ available: false, ready: false, exploring: false });
+      mechanismStore.set({ available: false, building: false, ready: false, exploring: false });
     };
   }, []);
 

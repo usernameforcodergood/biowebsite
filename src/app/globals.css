@@ -191,7 +191,8 @@
   margin-inline: calc(50% - var(--stage-size) / 2);
 }
 
-.stage-hero {
+.stage-hero,
+.intro {
   --stage-size: min(100vw, 54svh, 100svh - 26rem);
   --stage-top: min(4.25rem, 7svh);
 }
@@ -202,7 +203,8 @@
 }
 
 @media (width >= 64rem) {
-  .stage-hero {
+  .stage-hero,
+  .intro {
     --stage-size: min(57vw, 83svh, 100svh - 10rem);
     --stage-top: 2svh;
   }
@@ -215,13 +217,15 @@
 
 /* Here the menu reaches the middle of the screen, so the object hangs below it. */
 @media (64rem <= width < 80rem) {
-  .stage-hero {
+  .stage-hero,
+  .intro {
     --stage-size: min(56vw, 100svh - 18rem);
     --stage-top: 4.5rem;
   }
 }
 
-.mechanism {
+.mechanism,
+.intro-window {
   background: radial-gradient(50vmax 42vmax at var(--glow-x, 50%) 42%, #25282a, transparent 72%);
 }
 
@@ -252,7 +256,7 @@
 }
 
 /* Once the live object is up, the stills step aside. */
-body:has(.mechanism[data-live]) .mechanism-still {
+body:has(.mechanism[data-live]) [data-stage] .mechanism-still {
   opacity: 0;
 }
 
@@ -380,6 +384,143 @@ button:hover > .explore-mark:not([data-open])::after {
 
 .part[data-active] h3 {
   color: var(--color-verdigris);
+}
+
+/* ───────────────────────────── Intro ───────────────────────────── */
+
+/* The first screen in miniature, which then grows into the first screen. It is
+   framed by the same square as the object (.stage-hero), shrunk around the
+   middle of the rings. Only shown while it has a phase (see intro.tsx). */
+.intro {
+  --mini: 0.42;
+  --half: calc(var(--stage-size) * var(--mini) / 2);
+  --eye: calc(var(--stage-top) + var(--stage-size) * 0.434);
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  display: none;
+  height: 100lvh;
+  background: var(--color-graphite);
+}
+
+@media (width >= 64rem) {
+  .intro {
+    --mini: 0.22;
+  }
+}
+
+@media (64rem <= width < 80rem) {
+  .intro {
+    --mini: 0.3;
+  }
+}
+
+.intro[data-phase] {
+  display: block;
+}
+
+.intro-window {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    calc(var(--eye) - var(--half)) calc(50% - var(--half)) calc(100% - var(--eye) - var(--half)) round 1.5rem
+  );
+}
+
+.intro .stage-hero {
+  position: absolute;
+  left: 0;
+  scale: var(--mini);
+  transform-origin: 50% 43.4%;
+}
+
+/* The lamp in the core comes on with the count. */
+.intro .mechanism-still {
+  filter: brightness(calc(0.2 + 0.8 * var(--count, 0)));
+}
+
+.intro-text {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+
+.intro-count {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--eye) + var(--half) + 2rem);
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding-inline: 1.25rem;
+  text-align: center;
+}
+
+.intro-scale {
+  width: 15.0625rem;
+  stroke: var(--color-line-strong);
+}
+
+.intro-scale :last-child {
+  stroke: var(--color-verdigris);
+  clip-path: inset(0 calc(100% - 100% * var(--count, 0)) 0 0) view-box;
+}
+
+.intro-small {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-bone-mute);
+}
+
+.intro:is([data-phase="open"], [data-phase="land"]) .intro-window {
+  clip-path: inset(0 0 0 round 0);
+}
+
+.intro:is([data-phase="open"], [data-phase="land"]) .stage-hero {
+  scale: 1;
+}
+
+.intro:is([data-phase="open"], [data-phase="land"]) .intro-text {
+  opacity: 0;
+}
+
+/* Only while opening, so that turning a phone doesn't set it moving. */
+.intro[data-phase="open"] :is(.intro-window, .stage-hero) {
+  transition: 1100ms var(--ease-in-out-soft);
+  transition-property: clip-path, scale;
+}
+
+.intro[data-phase="open"] .intro-text {
+  transition: opacity 350ms ease;
+}
+
+/* It fades sooner than it leaves: the phase lasts until the text below has risen. */
+.intro[data-phase="land"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 700ms ease, visibility 0s 1300ms;
+}
+
+/* The page holds still, with room kept for its scrollbar, until the intro lands.
+   A homepage that Next.js keeps hidden doesn't count. */
+html:has(.intro:is([data-phase="count"], [data-phase="open"])):not(:has([style*="display: none"] .intro)) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+html:has(.intro:is([data-phase="count"], [data-phase="open"])) .hero-text > * > * {
+  opacity: 0;
+}
+
+html:has(.intro[data-phase="land"]) .hero-text > * > * {
+  animation: rise 1000ms var(--ease-out-soft) both;
+}
+
+html:has(.intro[data-phase="land"]) .hero-text > * > :not(h1) {
+  animation-delay: 150ms;
 }
 
 /* ───────────────────────────── Homepage ───────────────────────────── */

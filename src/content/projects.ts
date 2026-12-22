@@ -284,7 +284,7 @@ export const projects: Project[] = [
       ],
       architecture: {
         title: "How the object arrives on your screen",
-        intro: "The page has to be readable at once, on any device, whether or not the 3D version ever loads.",
+        intro: "The page has to work on any device, whether or not the 3D version ever loads.",
         lanes: ["Server", "Browser", "Graphics card"],
         steps: [
           { lane: 0, title: "The page is already built", detail: "Plain HTML, with a photograph of the object in place." },
@@ -305,7 +305,7 @@ export const projects: Project[] = [
         },
         {
           title: "Scrolling is left alone",
-          text: "The object reacts to the page, never the other way round. There is no scroll-jacking, no loading screen, and the text never waits for an animation.",
+          text: "The object reacts to the page, never the other way round. There is no scroll-jacking. The opening plays once per visit, and any key, click or scroll cuts it short.",
         },
         {
           title: "Save first, then send",

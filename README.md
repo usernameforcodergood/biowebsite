@@ -71,6 +71,7 @@ Leave a field out rather than guess: empty fields don't render.
 | `stage.tsx` | Decides whether and when to load the scene, and connects it to the page |
 
 - The page is served with still images. The 3D code loads after the page is idle, builds the object in small steps, and the canvas fades in exactly over the still.
+- The first visit to the homepage in a session opens with an intro (`src/components/home/intro.tsx`, styles under "Intro" in `globals.css`): the first screen in miniature with a count to 100, which then grows into the real one. It waits up to 3.2 seconds for the live object, and is skipped with reduced motion, for links to a section, on very low screens and without JavaScript. To see it again, open a new tab or delete `nc-intro` from session storage.
 - Without WebGL (or with only a slow software version) the stills stay and the explore button doesn't appear.
 - With reduced motion or data saving the stills stay too, and the 3D code is fetched only when the visitor presses "Explore mechanism". With reduced motion nothing then moves unless they move it.
 - Rendering stops when the object is off screen. At rest it draws 30 frames a second, and 60 only while something is under way. A device that can't keep up gets a lower resolution, then fewer shadow updates, then 30 frames at most. Phones get simpler shapes and metals and no shadows.

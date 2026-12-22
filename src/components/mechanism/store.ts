@@ -7,13 +7,15 @@ import { useSyncExternalStore } from "react";
 interface MechanismState {
   /** This browser can show the live object. */
   available: boolean;
+  /** The live object is being fetched and made. */
+  building: boolean;
   /** The live object is on screen and the still image can go. */
   ready: boolean;
   /** The visitor has asked to see the object taken apart. */
   exploring: boolean;
 }
 
-const initial: MechanismState = { available: false, ready: false, exploring: false };
+const initial: MechanismState = { available: false, building: false, ready: false, exploring: false };
 let current = initial;
 const listeners = new Set<() => void>();
 

@@ -4,6 +4,7 @@ import { Contact } from "@/components/home/contact";
 import { Engineering } from "@/components/home/engineering";
 import { Experience } from "@/components/home/experience";
 import { Hero } from "@/components/home/hero";
+import { Intro } from "@/components/home/intro";
 import { SelectedWork } from "@/components/home/selected-work";
 import { MechanismStage } from "@/components/mechanism/stage";
 import { PageShell } from "@/components/ui/page-shell";
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <PageShell>
+      <Intro />
       <MechanismStage />
       <Hero />
       <SelectedWork />
