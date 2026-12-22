@@ -23,14 +23,14 @@ const AXIS = new Vector3(0, 0, 1);
  * it follows the pointer. Speeds add up inwards, so they are lower than they look.
  */
 const JOINT: Record<Joint, { about: Vector3; rest: number; rate: number; follow: number }> = {
-  outer: { about: UP, rest: 0.52, rate: 0.022, follow: 0.25 },
-  middle: { about: SIDE, rest: 1.28, rate: -0.03, follow: 0.55 },
-  inner: { about: UP, rest: 1.18, rate: 0.036, follow: 0.85 },
-  cradle: { about: SIDE, rest: -1.42, rate: -0.026, follow: 1.25 },
+  outer: { about: UP, rest: 0.52, rate: 0.029, follow: 0.25 },
+  middle: { about: SIDE, rest: 1.28, rate: -0.039, follow: 0.55 },
+  inner: { about: UP, rest: 1.18, rate: 0.047, follow: 0.85 },
+  cradle: { about: SIDE, rest: -1.42, rate: -0.034, follow: 1.25 },
 };
 
 /** Turning speed of the flywheel, in rad/s. */
-const ROTOR_RATE = 0.32;
+const ROTOR_RATE = 0.42;
 /** While apart, the rings rock gently about the axis instead of turning on their bearings. */
 const ROCK = { angle: 0.14, rate: 0.32 };
 

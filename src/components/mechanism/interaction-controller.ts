@@ -21,10 +21,10 @@ const HAND_KEYS = ["yaw", "tip", "tilt"] as const;
  * Assembled it is a heavy instrument that takes its time, however hard it is
  * pulled. Taken apart, the pieces are there to be looked at and turn easily.
  */
-const HEAVY = { grip: 0.5, lag: 0.45, coast: 1, limit: 0.5 };
+const HEAVY = { grip: 0.8, lag: 0.28, coast: 1, limit: 1 };
 const LIGHT = { grip: 1, lag: 0.12, coast: 0.8, limit: 5 };
 /** How far the hand can get ahead of the heavy object, in radians. */
-const LEAD = 0.5;
+const LEAD = 0.6;
 /** Seconds for a step with the arrow keys, and for turning back. */
 const STEP = 0.3;
 const BACK = 0.95;
