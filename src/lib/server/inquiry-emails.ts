@@ -1,7 +1,7 @@
 import "server-only";
 import { site } from "@/content/site";
 import { budgetLabel, formatBytes, needLabel, timelineLabel } from "@/lib/inquiries/options";
-import type { Inquiry, InquiryAttachment } from "@/lib/inquiries/types";
+import type { FileNote, Inquiry } from "@/lib/inquiries/types";
 import type { Mail } from "./email";
 
 /*
@@ -42,17 +42,17 @@ function row(label: string, value: string | null | undefined, { html = false } =
 
 const needsText = (inquiry: Inquiry) => inquiry.needs.map(needLabel).join(", ");
 
-/** To Nikolaos: everything that was submitted, with download links for the files. */
-export function ownerNotification(inquiry: Inquiry, files: InquiryAttachment[]): Mail {
+/** To Nikolaos: everything that was submitted. `saved` says whether the database has it too. */
+export function ownerNotification(inquiry: Inquiry, files: FileNote[], { saved }: { saved: boolean }): Mail {
   const headline = inquiry.projectTitle || `${inquiry.fullName}'s project`;
-  const describe = (f: InquiryAttachment) =>
-    `${f.fileName} (${formatBytes(f.sizeBytes)})${f.uploadedAt ? "" : " — upload did not complete"}`;
+  const describe = (f: FileNote) => `${f.fileName} (${formatBytes(f.sizeBytes)})${f.note ? `: ${f.note}` : ""}`;
   const fileHtml = files.map((f) =>
-    f.downloadUrl
-      ? `<a href="${esc(f.downloadUrl)}" style="color:${INK}">${esc(f.fileName)}</a> <span style="color:${MUTE}">(${formatBytes(f.sizeBytes)})</span>`
+    f.url
+      ? `<a href="${esc(f.url)}" style="color:${INK}">${esc(f.fileName)}</a> <span style="color:${MUTE}">(${formatBytes(f.sizeBytes)})</span>`
       : esc(describe(f)),
   );
-  const fileText = files.map((f) => (f.downloadUrl ? `${describe(f)}\n  ${f.downloadUrl}` : describe(f)));
+  const fileText = files.map((f) => (f.url ? `${describe(f)}\n  ${f.url}` : describe(f)));
+  const linked = files.some((f) => f.url);
 
   const html = layout(
     `New project request · ${inquiry.reference}`,
@@ -64,8 +64,8 @@ ${row("Problem to solve", inquiry.problem ? paragraphs(inquiry.problem) : null, 
 ${row("References & inspiration", inquiry.referenceLinks ? paragraphs(inquiry.referenceLinks) : null, { html: true })}
 ${row("Budget", inquiry.budget ? budgetLabel(inquiry.budget) : "Not given")}
 ${row("Timeline", inquiry.timeline ? timelineLabel(inquiry.timeline) : "Not given")}
-${row("Attachments", fileHtml.length ? `${fileHtml.join("<br>")}<div style="margin-top:6px;font-size:12px;color:${MUTE}">Download links work for 30 days. The files stay in Supabase Storage afterwards.</div>` : null, { html: true })}
-<p style="margin:24px 0 0;font-size:13px;color:${MUTE}">Reply to this email to answer ${esc(inquiry.fullName)} directly. Reference ${esc(inquiry.reference)} · stored in the Supabase table <em>inquiries</em>.</p>`,
+${row("Attachments", fileHtml.length ? `${fileHtml.join("<br>")}${linked ? `<div style="margin-top:6px;font-size:12px;color:${MUTE}">Download links work for 30 days. The files stay in Supabase Storage afterwards.</div>` : ""}` : null, { html: true })}
+<p style="margin:24px 0 0;font-size:13px;color:${MUTE}">Reply to this email to answer ${esc(inquiry.fullName)} directly. Reference ${esc(inquiry.reference)} · ${saved ? "stored in the Supabase table <em>inquiries</em>" : "this email is the only copy"}.</p>`,
   );
 
   const text = [
@@ -82,9 +82,10 @@ ${row("Attachments", fileHtml.length ? `${fileHtml.join("<br>")}<div style="marg
     ``,
     `Budget: ${inquiry.budget ? budgetLabel(inquiry.budget) : "Not given"}`,
     `Timeline: ${inquiry.timeline ? timelineLabel(inquiry.timeline) : "Not given"}`,
-    ...(fileText.length ? [``, `Attachments (links work for 30 days):`, ...fileText.map((l) => `- ${l}`)] : []),
+    ...(fileText.length ? [``, `Attachments${linked ? " (links work for 30 days)" : ""}:`, ...fileText.map((l) => `- ${l}`)] : []),
     ``,
     `Reply to this email to answer ${inquiry.fullName} directly.`,
+    ...(saved ? [] : [`This email is the only copy.`]),
   ].join("\n");
 
   return {
@@ -98,10 +99,9 @@ ${row("Attachments", fileHtml.length ? `${fileHtml.join("<br>")}<div style="marg
 }
 
 /** To the visitor: a personal confirmation with a summary of what they sent. */
-export function visitorAcknowledgment(inquiry: Inquiry, files: InquiryAttachment[], replyTo: string): Mail {
+export function visitorAcknowledgment(inquiry: Inquiry, fileNames: string[], replyTo: string): Mail {
   const firstName = inquiry.fullName.split(" ")[0];
   const excerpt = inquiry.description.length > 600 ? `${inquiry.description.slice(0, 600).trimEnd()}…` : inquiry.description;
-  const uploaded = files.filter((f) => f.uploadedAt);
 
   const html = layout(
     `Request received · ${inquiry.reference}`,
@@ -114,7 +114,7 @@ ${row("You need", needsText(inquiry))}
 ${row("Your description", paragraphs(excerpt), { html: true })}
 ${row("Budget", inquiry.budget ? budgetLabel(inquiry.budget) : null)}
 ${row("Timeline", inquiry.timeline ? timelineLabel(inquiry.timeline) : null)}
-${row("Files", uploaded.length ? uploaded.map((f) => esc(f.fileName)).join("<br>") : null, { html: true })}
+${row("Files", fileNames.length ? fileNames.map(esc).join("<br>") : null, { html: true })}
 <p style="margin:24px 0 0">Talk soon,<br>${esc(site.firstName)}</p>`,
   );
 

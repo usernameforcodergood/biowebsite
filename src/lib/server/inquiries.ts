@@ -1,5 +1,6 @@
 import "server-only";
-import type { Inquiry, InquiryAttachment, UploadSlot } from "@/lib/inquiries/types";
+import { randomUUID } from "node:crypto";
+import type { FileNote, Inquiry, UploadSlot } from "@/lib/inquiries/types";
 import { cleanText, contentTypeFor, type FileMeta, type InquiryInput, safeStorageName } from "@/lib/inquiries/validate";
 import { inquiryReference, randomToken } from "./crypto";
 import { sendMail } from "./email";
@@ -8,9 +9,9 @@ import { ownerNotification, visitorAcknowledgment } from "./inquiry-emails";
 import { ATTACHMENTS_BUCKET, requireSupabase } from "./supabase";
 
 /**
- * Data access for project inquiries submitted from the homepage. There is no
- * admin UI: requests arrive by email (with download links for attachments)
- * and can be browsed in the Supabase dashboard.
+ * What happens to a project request. It always arrives by email; there is no
+ * admin UI. With a database connected it is stored there first, and can be
+ * browsed in the Supabase dashboard.
  */
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -41,7 +42,6 @@ function toInquiry(r: Row): Inquiry {
   return {
     id: r.id as string,
     reference: r.reference as string,
-    createdAt: r.created_at as string,
     fullName: r.full_name as string,
     email: r.email as string,
     company: (r.company as string | null) ?? null,
@@ -52,13 +52,11 @@ function toInquiry(r: Row): Inquiry {
     referenceLinks: (r.reference_links as string | null) ?? null,
     budget: (r.budget as string | null) ?? null,
     timeline: (r.timeline as string | null) ?? null,
-    ownerNotifiedAt: (r.owner_notified_at as string | null) ?? null,
-    ackSentAt: (r.ack_sent_at as string | null) ?? null,
   };
 }
 
 const INQUIRY_COLUMNS =
-  "id, reference, created_at, full_name, email, company, needs, project_title, description, problem, reference_links, budget, timeline, owner_notified_at, ack_sent_at";
+  "id, reference, full_name, email, company, needs, project_title, description, problem, reference_links, budget, timeline, owner_notified_at, ack_sent_at";
 
 export interface CreatedInquiry {
   id: string;
@@ -137,7 +135,8 @@ export async function createInquiry(
  */
 export async function finalizeInquiry(id: string): Promise<{ reference: string } | null> {
   const db = requireSupabase();
-  const { data: inquiry } = await db.from("inquiries").select("id, submitted_at").eq("id", id).maybeSingle();
+  const { data: inquiry, error } = await db.from("inquiries").select("id, submitted_at").eq("id", id).maybeSingle();
+  if (error) throw new Error(`Could not read inquiry: ${error.message}`);
   if (!inquiry || inquiry.submitted_at) return null;
 
   const { data: objects } = await db.storage.from(ATTACHMENTS_BUCKET).list(id, { limit: 100 });
@@ -148,56 +147,52 @@ export async function finalizeInquiry(id: string): Promise<{ reference: string }
   const now = new Date().toISOString();
   if (uploadedIds.length) await db.from("inquiry_attachments").update({ uploaded_at: now }).in("id", uploadedIds);
 
-  const { data: updated } = await db
+  const { data: updated, error: updateError } = await db
     .from("inquiries")
     .update({ submitted_at: now })
     .eq("id", id)
     .is("submitted_at", null)
     .select("reference")
     .maybeSingle();
+  if (updateError) throw new Error(`Could not finish inquiry: ${updateError.message}`);
   return updated ? { reference: updated.reference } : null;
 }
 
-/** Sends the owner notification and the visitor acknowledgment, and records the outcome. */
+/** Sends the emails for a stored request, and records the outcome. */
 export async function deliverInquiryEmails(id: string) {
   const db = requireSupabase();
-  const [{ data: row }, { data: fileRows }] = await Promise.all([
+  const [{ data: row, error: readError }, { data: fileRows }] = await Promise.all([
     db.from("inquiries").select(INQUIRY_COLUMNS).eq("id", id).maybeSingle(),
-    db.from("inquiry_attachments").select("id, storage_path, file_name, size_bytes, uploaded_at").eq("inquiry_id", id).order("created_at"),
+    db.from("inquiry_attachments").select("storage_path, file_name, size_bytes, uploaded_at").eq("inquiry_id", id).order("created_at"),
   ]);
+  if (readError) throw new Error(`Could not read inquiry ${id}: ${readError.message}`);
   if (!row) return;
   const inquiry = toInquiry(row);
-  const files: InquiryAttachment[] = (fileRows ?? []).map((f: Row) => ({
-    id: f.id as string,
-    storagePath: f.storage_path as string,
-    fileName: f.file_name as string,
-    sizeBytes: Number(f.size_bytes),
-    uploadedAt: (f.uploaded_at as string | null) ?? null,
-  }));
 
   // Download links for the owner only; they force a download (never render inline).
   const storage = db.storage.from(ATTACHMENTS_BUCKET);
-  const ownerFiles = await Promise.all(
-    files.map(async (f) => {
-      if (!f.uploadedAt) return f;
-      const { data } = await storage.createSignedUrl(f.storagePath, DOWNLOAD_LINK_SECONDS, {
-        download: downloadName(f.fileName, f.storagePath),
-      });
-      return { ...f, downloadUrl: data?.signedUrl };
+  const files = await Promise.all(
+    (fileRows ?? []).map(async (f: Row): Promise<FileNote & { arrived: boolean }> => {
+      const path = f.storage_path as string;
+      const file = { fileName: f.file_name as string, sizeBytes: Number(f.size_bytes), arrived: Boolean(f.uploaded_at) };
+      if (!file.arrived) return { ...file, note: "the upload did not finish" };
+      const { data } = await storage.createSignedUrl(path, DOWNLOAD_LINK_SECONDS, { download: downloadName(file.fileName, path) });
+      return data ? { ...file, url: data.signedUrl } : { ...file, note: "in Supabase Storage, but no link could be made" };
     }),
   );
 
-  const { notifyTo } = emailEnv();
+  const { notifyTo, canWriteToVisitors } = emailEnv();
   const errors: string[] = [];
   const patch: Row = {};
 
-  if (!inquiry.ownerNotifiedAt) {
-    const owner = await sendMail({ ...ownerNotification(inquiry, ownerFiles), to: notifyTo });
+  if (!row.owner_notified_at) {
+    const owner = await sendMail({ ...ownerNotification(inquiry, files, { saved: true }), to: notifyTo });
     if (owner.ok) patch.owner_notified_at = new Date().toISOString();
     else errors.push(`owner: ${owner.error}`);
   }
-  if (!inquiry.ackSentAt) {
-    const ack = await sendMail(visitorAcknowledgment(inquiry, files, notifyTo));
+  if (!row.ack_sent_at && canWriteToVisitors) {
+    const arrived = files.filter((f) => f.arrived).map((f) => f.fileName);
+    const ack = await sendMail(visitorAcknowledgment(inquiry, arrived, notifyTo));
     if (ack.ok) patch.ack_sent_at = new Date().toISOString();
     else errors.push(`visitor: ${ack.error}`);
   }
@@ -206,4 +201,54 @@ export async function deliverInquiryEmails(id: string) {
   const { error } = await db.from("inquiries").update(patch).eq("id", id);
   if (error) console.error("[inquiries] could not record email outcome", error.message);
   if (errors.length) console.error(`[inquiries] email delivery failed for ${inquiry.reference}:`, errors.join(" | "));
+}
+
+/** A visitor's file name, fit to show and to attach. */
+const displayName = (name: string) => cleanText(name).replace(/[\\/]/g, "-").slice(0, 200) || "file";
+
+/**
+ * For when no database keeps the request: the email is then the only copy.
+ * Throws if it could not be sent, so the visitor can be told.
+ */
+export async function emailInquiry(input: InquiryInput, files: File[], missing: FileMeta[]): Promise<Inquiry> {
+  const inquiry: Inquiry = {
+    id: randomUUID(),
+    reference: inquiryReference(),
+    fullName: input.fullName,
+    email: input.email,
+    company: input.company || null,
+    needs: input.needs,
+    projectTitle: input.projectTitle || null,
+    description: input.description,
+    problem: input.problem || null,
+    referenceLinks: input.referenceLinks || null,
+    budget: input.budget || null,
+    timeline: input.timeline || null,
+  };
+  const notes: FileNote[] = [
+    ...files.map((f) => ({ fileName: displayName(f.name), sizeBytes: f.size, note: "attached to this email" })),
+    ...missing.map((f) => ({ fileName: displayName(f.name), sizeBytes: f.size, note: "did not arrive, please ask for it" })),
+  ];
+  const attachments = await Promise.all(
+    files.map(async (f) => ({
+      filename: displayName(f.name),
+      content: Buffer.from(await f.arrayBuffer()).toString("base64"),
+    })),
+  );
+
+  const sent = await sendMail({
+    ...ownerNotification(inquiry, notes, { saved: false }),
+    to: emailEnv().notifyTo,
+    attachments,
+  });
+  if (!sent.ok) throw new Error(`Could not email inquiry: ${sent.error}`);
+  return inquiry;
+}
+
+/** The visitor's confirmation for a request that was only emailed. */
+export async function sendReceipt(inquiry: Inquiry, files: File[]) {
+  const { notifyTo, canWriteToVisitors } = emailEnv();
+  if (!canWriteToVisitors) return;
+  const sent = await sendMail(visitorAcknowledgment(inquiry, files.map((f) => displayName(f.name)), notifyTo));
+  if (!sent.ok) console.error(`[inquiries] receipt failed for ${inquiry.reference}:`, sent.error);
 }

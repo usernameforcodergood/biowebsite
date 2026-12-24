@@ -2,7 +2,7 @@
 
 Developer portfolio: case studies first, a short personal part, and a mechanical gyroscope at the centre that is generated in code.
 
-Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, Three.js with React Three Fiber. Hosted on Vercel; project requests are stored in Supabase.
+Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, Three.js with React Three Fiber. Hosted on Vercel. Project requests arrive by email through Resend, and can be stored in Supabase as well.
 
 ## Develop
 
@@ -89,15 +89,36 @@ npm run posters
 
 ## Project requests
 
-Requests from `/contact` are stored in Supabase (Postgres, plus a private bucket for attachments, uploaded from the browser through signed URLs). Two emails follow through Resend: a notification to you with download links, and a receipt to the visitor. Spam protection: honeypot, minimum fill time, link limits and database-backed rate limits.
+Requests from `/contact` arrive by email, sent through [Resend](https://resend.com). The email holds the whole message with its files attached (4 MB together, because Vercel takes at most 4.5 MB per request). Reply to it to answer the visitor. There is no admin page.
 
-There is no admin page. Reply from the notification email; browse requests in the Supabase dashboard (Table Editor → `inquiries`; Storage → `inquiry-attachments`).
+The page says thank you only once Resend has accepted the email. If that fails, the visitor is told right under the button and keeps what they wrote.
 
-Setup:
+Spam protection: honeypot, minimum fill time, link limits and rate limits.
+
+### Set up the email
+
+1. Create a free Resend account with the address that should receive the requests, which is the one in `src/content/site.ts`. Without a domain of your own, Resend only delivers to the address of the account.
+2. In Resend, create an API key with "Sending access".
+3. In Vercel → the project → Environment Variables, add it as `RESEND_API_KEY`, type Secret, for Production.
+4. Redeploy. New variables only reach new deployments.
+
+Optional:
+
+- `INQUIRY_FROM_EMAIL`: an address on a domain verified in Resend. With it, visitors get a confirmation email too.
+- `INQUIRY_NOTIFY_EMAIL`: another address to receive the requests.
+
+Locally, without a key, the emails are printed in the terminal.
+
+### Keep a copy in a database (optional)
+
+With Supabase connected, a request is stored first and emailed afterwards. Files go from the browser straight to a private bucket through signed URLs, up to 10 MB each, and the email links to them.
 
 1. Apply `supabase/migrations/20261201000000_project_inquiries.sql` to your Supabase project.
-2. Copy `.env.example` to `.env.local` and fill it in.
-3. Add the same variables in Vercel → Project → Settings → Environment Variables.
+2. Add `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `AUTH_SECRET` in Vercel, and redeploy.
+
+Browse requests in the Supabase dashboard (Table Editor → `inquiries`; Storage → `inquiry-attachments`).
+
+Supabase pauses free projects after about a week with little use. Requests are then still emailed, but not stored, and the visitor is asked to send any files by email.
 
 ## Deploy
 

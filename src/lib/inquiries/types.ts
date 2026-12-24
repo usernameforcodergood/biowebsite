@@ -1,8 +1,7 @@
-/** A stored inquiry, as the server reads it back to send the emails. */
+/** A request, as the emails describe it. */
 export interface Inquiry {
   id: string;
   reference: string;
-  createdAt: string;
   fullName: string;
   email: string;
   company: string | null;
@@ -13,18 +12,16 @@ export interface Inquiry {
   referenceLinks: string | null;
   budget: string | null;
   timeline: string | null;
-  ownerNotifiedAt: string | null;
-  ackSentAt: string | null;
 }
 
-export interface InquiryAttachment {
-  id: string;
-  storagePath: string;
+/** What the owner's email says about one file. */
+export interface FileNote {
   fileName: string;
   sizeBytes: number;
-  uploadedAt: string | null;
-  /** A time-limited download link, added only for the owner's notification. */
-  downloadUrl?: string;
+  /** A time-limited download link, for files kept in storage. */
+  url?: string;
+  /** Where the file is, or that it never arrived. */
+  note?: string;
 }
 
 /** What the public form receives back after the first step of a submission. */
