@@ -70,8 +70,6 @@ const MB = 1024 * 1024;
  */
 export const FILE_RULES = {
   maxFiles: 5,
-  maxBytes: 10 * MB,
-  maxTotalBytes: 25 * MB,
   types: {
     pdf: "application/pdf",
     png: "image/png",
@@ -98,11 +96,23 @@ export const FILE_RULES = {
 
 export const ACCEPTED_EXTENSIONS = Object.keys(FILE_RULES.types);
 
+/**
+ * How large files may be depends on how they travel. "email": inside the
+ * request and attached to the email; Vercel takes at most 4.5 MB per request.
+ * "storage": straight from the browser to Supabase, when that is connected.
+ */
+export const FILE_LIMITS = {
+  email: { each: 4 * MB, total: 4 * MB },
+  storage: { each: 10 * MB, total: 25 * MB },
+} as const;
+
+export type FileRoute = keyof typeof FILE_LIMITS;
+
 /** Minimum time a person plausibly needs to fill in the form. */
 export const MIN_FILL_MS = 3000;
 
 export function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < MB) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / MB).toFixed(bytes < 10 * MB ? 1 : 0)} MB`;
+  return `${(bytes / MB).toFixed(bytes < 10 * MB ? 1 : 0).replace(".0", "")} MB`;
 }

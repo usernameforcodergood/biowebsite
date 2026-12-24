@@ -4,6 +4,11 @@ import { ON_HOLD } from "./src/content/projects";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Files attached to a project request arrive inside it (4 MB together, see
+    // FILE_LIMITS). Vercel itself stops at 4.5 MB.
+    serverActions: { bodySizeLimit: "4.5mb" },
+  },
   async redirects() {
     // Addresses from earlier versions of the site.
     const moved: Record<string, string> = {

@@ -1,6 +1,8 @@
 import {
   type Budget,
+  FILE_LIMITS,
   FILE_RULES,
+  type FileRoute,
   formatBytes,
   isBudget,
   isNeed,
@@ -64,8 +66,9 @@ export function normalizeInquiry(raw: unknown): InquiryInput {
   };
 }
 
-// Deliberately simple: one @, something before it, a dot in the domain, no spaces.
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Deliberately simple: one @, something before it, a domain with a dot in it.
+// Stray commas, brackets and double dots are typos, and Resend refuses them.
+const EMAIL_RE = /^[^\s@<>(),;:"]+@([^\s@<>(),;:".]+\.)+[^\s@<>(),;:".]{2,}$/;
 
 export function validateInquiry(input: InquiryInput): FieldErrors {
   const errors: FieldErrors = {};
@@ -110,21 +113,21 @@ export function contentTypeFor(name: string): string | null {
 }
 
 /** Returns an error for one file, or null. */
-export function validateFile(file: FileMeta): string | null {
+export function validateFile(file: FileMeta, route: FileRoute): string | null {
   if (!contentTypeFor(file.name)) return "This file type isn't supported.";
   if (!Number.isFinite(file.size) || file.size <= 0) return "This file is empty.";
-  if (file.size > FILE_RULES.maxBytes) return `Larger than ${formatBytes(FILE_RULES.maxBytes)}.`;
+  if (file.size > FILE_LIMITS[route].each) return `Larger than ${formatBytes(FILE_LIMITS[route].each)}.`;
   if (file.name.length > 200) return "The file name is too long.";
   return null;
 }
 
 /** Returns an error for the set of files as a whole, or null. */
-export function validateFileSet(files: FileMeta[]): string | null {
+export function validateFileSet(files: FileMeta[], route: FileRoute): string | null {
   if (files.length > FILE_RULES.maxFiles) return `You can attach up to ${FILE_RULES.maxFiles} files.`;
+  if (files.some((f) => validateFile(f, route))) return "Please remove the marked files, or share a link to them instead.";
   const total = files.reduce((sum, f) => sum + f.size, 0);
-  if (total > FILE_RULES.maxTotalBytes)
-    return `Together the files are over ${formatBytes(FILE_RULES.maxTotalBytes)}. Please leave one out, or share a link instead.`;
-  if (files.some((f) => validateFile(f))) return "Please remove the files marked below.";
+  if (total > FILE_LIMITS[route].total)
+    return `Together the files are over ${formatBytes(FILE_LIMITS[route].total)}. Please leave one out, or share a link instead.`;
   return null;
 }
 

@@ -289,7 +289,7 @@ const entries: Project[] = [
       ],
       contribution: [
         "I set the direction, the structure and the content, and developed it with Claude Code as an AI pair.",
-        "The contact form, its database and its email notifications are part of the same project.",
+        "The contact form and the emails it sends are part of the same project.",
       ],
       architecture: {
         title: "How the object arrives on your screen",
@@ -317,8 +317,8 @@ const entries: Project[] = [
           text: "The object reacts to the page, never the other way round. There is no scroll-jacking. The opening plays once per visit, and any key, click or scroll cuts it short.",
         },
         {
-          title: "Save first, then send",
-          text: "A project request is stored before any email goes out. Attachments go straight from the browser to private storage through signed links.",
+          title: "A message never fails silently",
+          text: "A project request goes straight to my inbox, files included. The page says thank you only once the mail service has accepted it. If that fails, the visitor is told next to the button and keeps what they wrote.",
         },
       ],
       difficulties: [

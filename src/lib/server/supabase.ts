@@ -18,6 +18,9 @@ export function getSupabase(): SupabaseClient | null {
   if (!env) return null;
   client = createClient(env.url, env.secretKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    // A database that doesn't answer must not keep a visitor waiting: the
+    // request can still be emailed.
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(5_000) }) },
   });
   return client;
 }

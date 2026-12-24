@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { InquiryForm } from "@/components/inquiry/inquiry-form";
 import { PageShell } from "@/components/ui/page-shell";
 import { site } from "@/content/site";
+import { supabaseEnv } from "@/lib/server/env";
 
 export const metadata: Metadata = {
   title: "Send project details",
@@ -32,7 +33,7 @@ export default function ContactPage() {
           </div>
         </header>
         <div className="lg:col-span-8">
-          <InquiryForm />
+          <InquiryForm fileRoute={supabaseEnv() ? "storage" : "email"} />
         </div>
       </div>
     </PageShell>

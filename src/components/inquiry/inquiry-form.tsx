@@ -7,7 +7,9 @@ import { site } from "@/content/site";
 import {
   ACCEPTED_EXTENSIONS,
   BUDGETS,
+  FILE_LIMITS,
   FILE_RULES,
+  type FileRoute,
   formatBytes,
   LIMITS,
   NEEDS,
@@ -30,7 +32,15 @@ type Phase =
   | { name: "sending" }
   | { name: "uploading"; percent: number; current: number; total: number }
   | { name: "finishing" }
-  | { name: "done"; reference: string; firstName: string; email: string; failedFiles: string[]; warning?: string };
+  | {
+      name: "done";
+      reference: string;
+      firstName: string;
+      email: string;
+      receipt: boolean;
+      failedFiles: string[];
+      warning?: string;
+    };
 
 const ERROR = "text-alert";
 const FIELD_ORDER: FieldName[] = ["fullName", "email", "company", "needs", "projectTitle", "description", "problem", "referenceLinks", "files"];
@@ -49,12 +59,13 @@ function uploadFile(slot: UploadSlot, file: File, onProgress: (loaded: number) =
   });
 }
 
-export function InquiryForm() {
+/** `fileRoute`: whether files are attached to the email or go to storage. */
+export function InquiryForm({ fileRoute }: { fileRoute: FileRoute }) {
   const [round, setRound] = useState(0);
-  return <InquiryFormInner key={round} onReset={() => setRound((r) => r + 1)} />;
+  return <InquiryFormInner key={round} fileRoute={fileRoute} onReset={() => setRound((r) => r + 1)} />;
 }
 
-function InquiryFormInner({ onReset }: { onReset: () => void }) {
+function InquiryFormInner({ fileRoute, onReset }: { fileRoute: FileRoute; onReset: () => void }) {
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
   const formRef = useRef<HTMLFormElement>(null);
@@ -66,7 +77,8 @@ function InquiryFormInner({ onReset }: { onReset: () => void }) {
   const [timeline, setTimeline] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [message, setMessage] = useState<string | null>(null);
+  /** Said under the button. It takes the focus when no field is to blame. */
+  const [notice, setNotice] = useState<{ text: string; focus: boolean } | null>(null);
   const [phase, setPhase] = useState<Phase>({ name: "editing" });
 
   const busy = phase.name === "sending" || phase.name === "uploading" || phase.name === "finishing";
@@ -109,42 +121,51 @@ function InquiryFormInner({ onReset }: { onReset: () => void }) {
     const fileMeta = files.map((f) => ({ name: f.name, size: f.size }));
 
     const found = validateInquiry(input);
-    const fileProblem = validateFileSet(fileMeta);
+    const fileProblem = validateFileSet(fileMeta, fileRoute);
     if (fileProblem) found.files = fileProblem;
     if (Object.keys(found).length) {
       setErrors(found);
-      setMessage("A few details need another look. They're marked below.");
+      setNotice({ text: "A few details need another look. They're marked above.", focus: false });
       focusFirstError(found);
       return;
     }
 
     setErrors({});
-    setMessage(null);
+    setNotice(null);
     setPhase({ name: "sending" });
+
+    let attached: FormData | undefined;
+    if (fileRoute === "email" && files.length) {
+      attached = new FormData();
+      for (const f of files) attached.append("file", f);
+    }
 
     let result: Awaited<ReturnType<typeof submitInquiry>>;
     try {
-      result = await submitInquiry({
-        fields: input,
-        files: fileMeta,
-        website: data.get("website"),
-        elapsedMs: Date.now() - mountedAt.current,
-      });
+      result = await submitInquiry(
+        {
+          fields: input,
+          files: fileMeta,
+          website: data.get("website"),
+          elapsedMs: Date.now() - mountedAt.current,
+        },
+        attached,
+      );
     } catch {
       setPhase({ name: "editing" });
-      setMessage("I couldn't reach the server. Please check your connection and try again.");
+      setNotice({ text: "I couldn't reach the server. Please check your connection and try again.", focus: true });
       return;
     }
 
     if (!result.ok) {
       setPhase({ name: "editing" });
       setErrors(result.errors ?? {});
-      setMessage(result.message);
+      setNotice({ text: result.message, focus: !result.errors });
       if (result.errors) focusFirstError(result.errors);
       return;
     }
 
-    const failedFiles: string[] = [];
+    const failedFiles = [...result.missing];
     let warning: string | undefined;
 
     if (result.uploads.length) {
@@ -178,6 +199,7 @@ function InquiryFormInner({ onReset }: { onReset: () => void }) {
       reference: result.reference,
       firstName: input.fullName.split(" ")[0],
       email: input.email,
+      receipt: result.receipt,
       failedFiles,
       warning,
     });
@@ -196,16 +218,31 @@ function InquiryFormInner({ onReset }: { onReset: () => void }) {
           Thank you, {phase.firstName}.
         </h2>
         <p className="mt-6 max-w-xl text-[1.05rem] leading-relaxed text-bone-soft">
-          Your request is in. A confirmation is on its way to <strong className="font-medium text-bone">{phase.email}</strong>,
-          and I&rsquo;ll read everything myself and reply to you there. Keep the reference{" "}
+          Your request is in.{" "}
+          {phase.receipt ? (
+            <>
+              A confirmation is on its way to <strong className="font-medium text-bone">{phase.email}</strong>, and I&rsquo;ll
+              read everything myself and reply to you there.
+            </>
+          ) : (
+            <>
+              I&rsquo;ll read everything myself and reply to you at{" "}
+              <strong className="font-medium text-bone">{phase.email}</strong>.
+            </>
+          )}{" "}
+          Keep the reference{" "}
           <span className="font-mono text-[0.9em] text-bone">{phase.reference}</span> in case you need it.
         </p>
         {(phase.failedFiles.length > 0 || phase.warning) && (
           <div className="mt-6 max-w-xl rounded-[3px] border border-alert/40 bg-alert/10 p-4 text-sm leading-relaxed text-bone-soft">
             {phase.failedFiles.length > 0 && (
               <p>
-                {phase.failedFiles.length === 1 ? "One file" : "Some files"} didn&rsquo;t upload ({phase.failedFiles.join(", ")}).
-                Just reply to the confirmation email with {phase.failedFiles.length === 1 ? "it" : "them"} attached.
+                {phase.failedFiles.length === 1 ? "One file" : "Some files"} didn&rsquo;t arrive ({phase.failedFiles.join(", ")}).
+                Please send {phase.failedFiles.length === 1 ? "it" : "them"} to me at{" "}
+                <a href={`mailto:${site.email}`} className="underline underline-offset-2 hover:text-bone">
+                  {site.email}
+                </a>
+                .
               </p>
             )}
             {phase.warning && <p className={phase.failedFiles.length ? "mt-2" : ""}>{phase.warning}</p>}
@@ -243,12 +280,6 @@ function InquiryFormInner({ onReset }: { onReset: () => void }) {
         Fields marked <span className="text-bone">required</span> are all I need. Everything else is optional: add what you
         know, skip what you don&rsquo;t.
       </p>
-
-      {message && (
-        <div role="alert" className={cn("mt-6 rounded-[3px] border border-alert/40 bg-alert/10 px-4 py-3 text-sm", ERROR)}>
-          {message}
-        </div>
-      )}
 
       {/* Honeypot: invisible to people, irresistible to bots. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -414,10 +445,12 @@ function InquiryFormInner({ onReset }: { onReset: () => void }) {
             <FileField
               id={id("files")}
               files={files}
+              route={fileRoute}
               error={errors.files}
               onChange={(next) => {
                 setFiles(next);
-                clearError("files");
+                // Said now rather than after everything has been written.
+                setErrors((prev) => ({ ...prev, files: validateFileSet(next, fileRoute) ?? undefined }));
               }}
             />
           </div>
@@ -461,6 +494,7 @@ function InquiryFormInner({ onReset }: { onReset: () => void }) {
         <p className="sr-only" aria-live="polite">
           {status}
         </p>
+        {notice && <Notice focus={notice.focus}>{notice.text}</Notice>}
       </fieldset>
 
       <p className="mt-6 text-xs text-bone-mute">
@@ -475,6 +509,26 @@ function InquiryFormInner({ onReset }: { onReset: () => void }) {
 }
 
 // ── Building blocks ──────────────────────────────────────────────────────────
+
+/** What went wrong, right under the button that was pressed. */
+function Notice({ focus, children }: { focus: boolean; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focus) return;
+    ref.current?.focus({ preventScroll: true });
+    ref.current?.scrollIntoView({ block: "nearest" });
+  }, [focus]);
+  return (
+    <div
+      ref={ref}
+      role="alert"
+      tabIndex={-1}
+      className={cn("mt-6 scroll-mb-8 rounded-[3px] border border-alert/40 bg-alert/10 px-4 py-3 text-sm outline-none", ERROR)}
+    >
+      {children}
+    </div>
+  );
+}
 
 const inputClass =
   "w-full rounded-[3px] border border-line-strong bg-graphite px-4 py-3 text-base text-bone placeholder:text-bone-mute transition-colors hover:border-bone-mute focus:border-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdigris aria-[invalid=true]:border-alert disabled:opacity-60";
@@ -637,14 +691,17 @@ function FileField({
   id,
   files,
   error,
+  route,
   onChange,
 }: {
   id: string;
   files: File[];
   error?: string;
+  route: FileRoute;
   onChange: (files: File[]) => void;
 }) {
   const [dragging, setDragging] = useState(false);
+  const limits = FILE_LIMITS[route];
 
   const add = (list: FileList | null) => {
     if (!list?.length) return;
@@ -662,7 +719,9 @@ function FileField({
       </p>
       <p id={`${id}-hint`} className="mt-1 text-sm text-bone-mute">
         Sketches, documents, screenshots, a logo: whatever helps. Up to {FILE_RULES.maxFiles} files,{" "}
-        {formatBytes(FILE_RULES.maxBytes)} each.
+        {route === "email"
+          ? `${formatBytes(limits.total)} together. For anything larger, share a link instead.`
+          : `${formatBytes(limits.each)} each.`}
       </p>
 
       <div
@@ -709,7 +768,7 @@ function FileField({
       {files.length > 0 && (
         <ul className="mt-3 flex flex-col gap-2" aria-label="Selected files">
           {files.map((f, i) => {
-            const problem = validateFile({ name: f.name, size: f.size });
+            const problem = validateFile(f, route);
             return (
               <li
                 key={`${f.name}-${f.size}-${f.lastModified}`}
